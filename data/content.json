@@ -2141,6 +2141,53 @@
             },
             {
               "lv": "b",
+              "mine": 1,
+              "n": {
+                "pt": "Armlock duplo da guarda",
+                "en": "Double armbar from guard"
+              },
+              "d": {
+                "pt": "Da guarda fechada, controle as duas mangas e leve os dois braços do oponente acima da linha dos seus ombros. Quando ele tenta puxar os braços de volta, prenda os dois num abraço em X junto ao peito, pise no quadril para esticá-los e passe as pernas por cima dos ombros, cruzando os pés atrás da cabeça dele. Apertando os joelhos um contra o outro e esticando o tronco, os dois braços ficam em armlock ao mesmo tempo.",
+                "en": "From closed guard, control both sleeves and bring your partner's arms up above the line of your shoulders. When they try to pull their arms back, trap both in an X hug against your chest, step on their hips to stretch the arms out, and bring your legs over their shoulders, crossing your feet behind their head. Squeezing your knees together and lifting your torso puts both arms in an armbar at once."
+              },
+              "s": [
+                [
+                  "Pegadas nas mangas: da guarda fechada, pegue as duas mangas ao mesmo tempo e quebre a postura dele, trazendo-o para perto.",
+                  "Sleeve grips: from closed guard, grab both sleeves at once and break your partner's posture, pulling them in."
+                ],
+                [
+                  "Braços acima dos ombros: leve os dois braços dele acima da linha dos seus ombros, quase acima da sua cabeça. Não solte o controle dos braços.",
+                  "Arms above your shoulders: bring both of their arms above the line of your shoulders, almost over your head. Keep control of the arms."
+                ],
+                [
+                  "Abraço em X: quando ele tentar puxar os braços, abrace os dois, cruzando seus antebraços em X por cima dos braços dele, bem junto ao seu peito. Aperte (isometria) para segurar os dois ao mesmo tempo.",
+                  "X hug: when they try to pull their arms out, hug both, crossing your forearms in an X over their arms, tight to your chest. Squeeze (isometric hold) to keep both at once."
+                ],
+                [
+                  "Pés no quadril: abra a guarda e pise no quadril dele com os dois pés. Empurre para criar distância até os dois braços dele ficarem esticados.",
+                  "Feet on the hips: open your guard and put both feet on their hips. Push to make distance until both of their arms are straight."
+                ],
+                [
+                  "Pernas acima dos ombros: com os braços presos e esticados, passe as duas pernas por cima dos ombros dele e cruze os pés logo atrás da nuca ou da cabeça.",
+                  "Legs over the shoulders: with the arms trapped and straight, bring both legs over their shoulders and cross your feet just behind their neck or head."
+                ],
+                [
+                  "Finalização: aproxime os joelhos um do outro (adução) e estique o tronco para cima, levemente. No treino, aplique devagar e solte assim que ele bater, para não machucar os braços do parceiro.",
+                  "Finish: bring your knees together (adduction) and lift your torso slightly. In training, apply it slowly and let go as soon as your partner taps, so you don't hurt their arms."
+                ]
+              ],
+              "t": {
+                "pt": "Os dois braços presos no seu peito e esticados antes de abrir a guarda. A finalização vem de juntar os joelhos e estender o tronco, nunca de um puxão.",
+                "en": "Both arms trapped on your chest and straight before you open your guard. The finish comes from squeezing your knees and lifting your torso, never from a yank."
+              },
+              "dr": {
+                "pt": "Com o parceiro ajoelhado na sua guarda: 5 repetições de cada parte (mangas → braços acima dos ombros → abraço em X), depois a sequência inteira devagar, 3 séries de 5, parando na posição final sem pressão nos braços. Por último, teste a 30–50% de resistência, com o parceiro tentando tirar os braços.",
+                "en": "With your partner kneeling in your guard: 5 reps of each part (sleeves → arms above your shoulders → X hug), then the whole sequence slowly, 3 sets of 5, stopping in the final position with no pressure on the arms. Last, test it at 30–50% resistance with your partner trying to pull their arms out."
+              },
+              "id": "bottom-double-armbar-from-guard"
+            },
+            {
+              "lv": "b",
               "g": 1,
               "n": {
                 "pt": "Omoplata",
