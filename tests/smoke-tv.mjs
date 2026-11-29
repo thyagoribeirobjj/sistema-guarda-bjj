@@ -115,7 +115,8 @@ export async function tvSteps({ open, step, routeAnalytics, measurementId }) {
     assert.equal(await tv.locator('#sidebar').isVisible(), false, 'none of the site around it');
     const fits = await tv.evaluate(() => [document.documentElement.scrollHeight <= innerHeight, document.documentElement.scrollWidth <= innerWidth]);
     assert.deepEqual(fits, [true, true], 'no scrolling');
-    const box = await code.boundingBox();
+    // Measured in the page: the screen may be drawn again when its connection opens, and the locator then finds the new code.
+    const box = await code.evaluate((element) => { const { y, height } = element.getBoundingClientRect(); return { y, height }; });
     assert.ok(box.height > 150 && box.y + box.height <= 1080, `readable from across the room (${Math.round(box.height)}px tall)`);
     await tv.reload();
     await code.waitFor();
