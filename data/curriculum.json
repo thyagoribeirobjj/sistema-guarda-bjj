@@ -15033,6 +15033,10 @@
       [
         "bottom-hip-angle",
         "next"
+      ],
+      [
+        "bottom-double-armbar-from-guard",
+        "next"
       ]
     ],
     "bottom-classic-position": [
@@ -15156,6 +15160,10 @@
       ]
     ],
     "bottom-his-arms-above-your-head": [
+      [
+        "bottom-double-armbar-from-guard",
+        "next"
+      ],
       [
         "bottom-windmill-sweep",
         "next"
@@ -15636,6 +15644,10 @@
       ],
       [
         "bottom-spinning-armbar",
+        "combo"
+      ],
+      [
+        "bottom-double-armbar-from-guard",
         "combo"
       ]
     ],
@@ -18854,6 +18866,24 @@
         "top-head-and-arm-side-control",
         "next"
       ]
+    ],
+    "bottom-double-armbar-from-guard": [
+      [
+        "bottom-armbar-with-hip-pivot",
+        "combo"
+      ],
+      [
+        "bottom-triangle",
+        "combo"
+      ],
+      [
+        "bottom-omoplata",
+        "combo"
+      ],
+      [
+        "bottom-armbar-from-guard-leg-over-the-head",
+        "chain"
+      ]
     ]
   },
   "ty": {
@@ -18874,6 +18904,7 @@
     "bottom-de-la-riva": "pos",
     "bottom-deep-half-guard": "pos",
     "bottom-double-ankle-sweep": "trans",
+    "bottom-double-armbar-from-guard": "sub",
     "bottom-elbow-escape": "esc",
     "bottom-elbow-escape-drill": "drill",
     "bottom-elbow-escape-from-side-control": "esc",
