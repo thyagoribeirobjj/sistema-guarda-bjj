@@ -1,6 +1,6 @@
 // The games on the TV in tests/smoke.mjs, signed out: the TV screen loads and shows a code (the same after a reload)
-// and its square, fills a 16:9 screen without scrolling, asks nothing about cookies and counts nothing; the
-// "Show on the TV" sheet links to it. tools: what smoke.mjs uses itself (open, step, routeAnalytics, measurementId).
+// and its square, fills a 16:9 screen without scrolling, asks nothing about cookies and counts nothing (the "Show on
+// the TV" sheet that links to it is for admins: tests/signed-in-coach.mjs). tools: what smoke.mjs uses itself (open, step, routeAnalytics, measurementId).
 import assert from 'node:assert/strict';
 
 const television = { viewport: { width: 1920, height: 1080 } };
@@ -216,18 +216,5 @@ export async function tvSteps({ open, step, routeAnalytics, measurementId }) {
         await tv.context().close();
       }
     }
-  });
-
-  await step('the "Show on the TV" sheet links to the TV screen', async () => {
-    const visit = await open('/#top', 'en-US');
-    await visit.locator('main [data-technique]').first().click();
-    await visit.locator('#panel [data-tv]').click();
-    const link = visit.locator('#tvSheet a[data-tv-screen]');
-    assert.equal(await link.getAttribute('href'), '/?tv#screen');
-    assert.match(await visit.locator('#tvSheet').textContent(), /\/\?tv#screen/);
-    await link.click();
-    await visit.locator('.tvs-code').waitFor();
-    assert.match(await visit.locator('.tvs-code').textContent(), codeLetters);
-    await visit.context().close();
   });
 }

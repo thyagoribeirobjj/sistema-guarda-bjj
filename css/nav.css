@@ -69,7 +69,8 @@
 }
 @media (prefers-reduced-motion:no-preference){.side-toggle{transition:transform .15s ease-out}}
 /* the privacy link at the foot of the sidebar */
-.side-foot{display:flex;align-items:center;min-height:34px;margin-top:8px;padding:0 12px;border-radius:8px;color:var(--muted);font-size:13px;text-decoration:none}
+.side-foot{display:flex;align-items:center;min-height:34px;margin-top:auto;padding:0 12px;border-radius:8px;color:var(--muted);font-size:13px;text-decoration:none}
+.side-coach + .side-foot{margin-top:8px}
 .side-foot:hover{color:var(--ink);background:var(--surface-2)}
 
 /* the cookie bar (js/analytics.js): just above the bottom bar on phones, a small card at the bottom right on desktop.

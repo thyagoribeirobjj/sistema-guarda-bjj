@@ -1,5 +1,5 @@
 // Opens the site in a real browser and uses it the way a visitor would: the sidebar and its fold, Curriculum home, a technique,
-// search, progress, the tree, sharing, the lesson builder and method from the account menu, past weeks and theme,
+// search, progress, the tree, sharing, no coach's tools signed out (#lesson and #method go to the first page), past weeks and theme,
 // previous / next and swiping in a technique (tests/smoke-usability.mjs: what a technique's sheet and search show), notes, the "new" dot on This week, the belt filter, the cookie bar and
 // Google Analytics (answered here, never the real one), the kids' class (tests/smoke-kids.mjs), the TV screen of the games on the TV (tests/smoke-tv.mjs), the privacy page and "Clear this browser", a prepared next week taking over on its date, the site's data arriving late while someone types, uses a menu, has the focus somewhere or has started on the first page,
 // the back button, the phone's bottom bar and part switcher, both languages, the admin page, robots.txt and the "noai"
@@ -199,15 +199,10 @@ await step('an open technique has a share button', async () => {
   await page.locator('#panelClose').click();
 });
 
-await step('"Show on the TV" opens from a technique with this page\'s address, and ?tv draws the page large', async () => {
+await step('signed out, a technique has no "Show on the TV" (admins only), and ?tv still draws the page large', async () => {
   await page.locator(`main [data-technique="${id}"]`).first().click();
-  await page.locator('#panel [data-tv]').click();
-  const sheet = page.locator('#tvSheet');
-  await sheet.waitFor();
-  assert.match(await sheet.locator('.tv-address').textContent(), new RegExp(`#t-${id}$`));
-  await page.keyboard.press('Escape');
-  await sheet.waitFor({ state: 'hidden' });
-  assert.ok(await page.locator('#panel').isVisible(), 'Escape closes only the TV sheet');
+  await page.locator(`#panel [data-share="${id}"]`).waitFor();
+  assert.equal(await page.locator('#panel [data-tv]').count(), 0, 'no "Show on the TV"');
   await page.locator('#panelClose').click();
   const tvPage = await open('/?tv#curriculum', 'en-US');
   await tvPage.waitForFunction(() => document.documentElement.classList.contains('tv'));
@@ -243,24 +238,23 @@ await step('search finds a technique by a word in its description', async () => 
   await page.locator('main .spine').waitFor();
 });
 
-await step('Method and the lesson builder open from the account menu', async () => {
+// The coach's tools are for admins (tests/signed-in-coach.mjs uses them as a coach).
+await step('signed out, there are no coach\'s tools: no Coach section in the account menu or the sidebar, no "Show on the TV", and #lesson and #method go to the first page', async () => {
   await page.locator('#account').click();
-  await page.locator('#accountMenu a[href="#method"]').click();
-  await page.locator('main .principles').first().waitFor();
-  assert.ok((await page.locator('main .mstep').first().boundingBox()).height > 60, 'the method steps stand as cards, not as the panel\u2019s round buttons');
-  assert.equal(await page.locator('#accountMenu').isVisible(), false);
-  await page.locator('#account').click();
-  await page.locator('#accountMenu a[href="#lesson"]').click();
-  await page.locator('#selDur').waitFor();
-  assert.equal(await page.locator('#sidebar a[href="#lesson"]').getAttribute('aria-current'), 'page');
-});
-
-await step('a lesson builder choice survives a reload', async () => {
-  await page.locator('#sidebar a[href="#lesson"]').click();
-  await page.selectOption('#selDur', '90');
-  await page.locator('#plan .meta', { hasText: '90 min' }).waitFor();
-  await page.reload();
-  assert.equal(await page.locator('#selDur').inputValue(), '90');
+  await page.locator('#accountMenu [data-theme-choice]').first().waitFor();
+  for (const where of ['#accountMenu', '#sidebar']) {
+    for (const missing of ['a[href="#lesson"]', 'a[href="#method"]', '#adminLink', '[data-tv]', '.menu-section', '.side-coach']) {
+      assert.equal(await page.locator(`${where} ${missing}`).count(), 0, `no ${missing} in ${where}`);
+    }
+    assert.doesNotMatch(await page.locator(where).textContent(), /\bCoach\b/, `no Coach heading in ${where}`);
+  }
+  await page.keyboard.press('Escape');
+  for (const view of ['lesson', 'method']) {
+    const visit = await open(`/#${view}`, 'en-US');
+    await visit.locator('main :is(.part-card, .week)').first().waitFor();
+    assert.equal(await visit.locator('main :is(#selDur, .principles)').count(), 0, `no ${view} page`);
+    await visit.context().close();
+  }
 });
 
 if (published) {
@@ -644,23 +638,22 @@ await step('a technique opened before the site is online shows its diagram once 
   assert.deepEqual(visit.reads.filter((name) => name.startsWith('diagrams/')), [`diagrams/${technique}`], 'the diagram is read once, and no other');
 });
 
-await step('the site arriving late shows the lesson plan the settings hold', async () => {
+await step('a coach\'s link opened before the account is known waits for it, then goes to the first page for someone signed out', async () => {
   // This browser was signed in before, and the account turns out to be signed out: its lesson leaves the device.
   // site/week arrives too, so the page really is drawn again.
   const week = { weekOf: '2026-11-23', title: { pt: 'Postura', en: 'Posture' }, note: { pt: '', en: '' }, techniques: ['top-base'] };
-  const visit = await openLate('/#lesson', 'en-US', {}, { stored: { 'site/week': firestoreFields(week) }, kept: { 'sg-account': 'someone-signed-in-before' } });
-  await visit.locator('#selMod').waitFor();
-  const parts = await visit.locator('#selMod option').evaluateAll((options) => options.map((option) => option.value));
-  await visit.selectOption('#selMod', parts[1]);
-  await visit.selectOption('#selMod', parts[0]);
-  await visit.selectOption('#selDur', '90');
-  await visit.locator('#plan .meta', { hasText: '90 min' }).waitFor();
+  const lesson = { mod: 'top', dur: '90', items: [], game: '' };
+  const visit = await openLate('/#lesson', 'en-US', {}, { stored: { 'site/week': firestoreFields(week) },
+    kept: { 'sg-account': 'someone-signed-in-before', 'sg-settings': JSON.stringify({ lesson }) } });
+  await visit.locator('main .intro', { hasText: 'Loading' }).waitFor();
+  assert.equal(await visit.locator('main :is(.part-card, .week, #selDur)').count(), 0, 'neither the first page nor the lesson builder yet');
+  assert.equal(new URL(visit.url()).hash, '#lesson');
   await visit.release();
-  await visit.locator('#sidebar a[href="#semana"]').waitFor();
-  const lesson = await visit.evaluate(() => JSON.parse(localStorage.getItem('sg-settings')).lesson || null);
-  assert.equal(lesson, null, 'the lesson left this device');
-  assert.equal(await visit.locator('#selDur').inputValue(), '60', 'the length shown is the one the settings hold');
-  assert.match(await visit.locator('#plan .meta').textContent(), /^60 min$/, 'and so is the plan');
+  await visit.locator('main :is(.part-card, .week)').first().waitFor();
+  assert.equal(await visit.locator('main #selDur').count(), 0, 'no lesson builder');
+  assert.equal(await visit.locator('#sidebar .side-coach').count(), 0, 'no Coach section');
+  const kept = await visit.evaluate(() => JSON.parse(localStorage.getItem('sg-settings')).lesson || null);
+  assert.equal(kept, null, 'the lesson left this device');
 });
 
 await step('a new class gets a dot on This week until it is opened; a first visit has none', async () => {

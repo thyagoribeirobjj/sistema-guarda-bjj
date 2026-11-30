@@ -414,9 +414,10 @@ export async function tvSteps({ visitor, step, until, stored, seed, touch, addre
     const otherTv = (await stored(`tv/${second.code}`)).stamp;
     // The designer on a laptop, the remote on a phone: another browser, so no BroadcastChannel between them.
     const builder = await visitor(people.coach);
-    await builder.open('', '#lesson');
+    await builder.open();
     await builder.locator('#account').click();
     await builder.locator('#accountMenu #signIn').click();
+    await builder.locator('#sidebar a[href="#lesson"]').click();
     await builder.locator('[data-designer="open"]').click();
     await builder.selectOption('#designFrom', made);
     await builder.locator('#designName').fill('Mount marathon, longer');
@@ -453,9 +454,10 @@ export async function tvSteps({ visitor, step, until, stored, seed, touch, addre
       await held;
       return route.continue();
     });
-    await builder.open('', '#lesson');
+    await builder.open();
     await builder.locator('#account').click();
     await builder.locator('#accountMenu #signIn').click();
+    await builder.locator('#sidebar a[href="#lesson"]').click();
     await builder.locator('[data-designer="open"]').click();
     await builder.selectOption('#designFrom', made);
     await builder.locator('#designName').fill('Mount marathon, renamed');
@@ -476,7 +478,7 @@ export async function tvSteps({ visitor, step, until, stored, seed, touch, addre
     await builder.context().close();
   });
 
-  await step('the lesson builder of a coach whose account arrives after the page opened lists the coaches\' games fresh; a student reads nothing more', async () => {
+  await step('the lesson builder of a coach who signs in after the page opened lists the coaches\' games fresh, not this browser\'s older copy; a student gets no lesson builder and reads nothing more', async () => {
     const now = (await stored('site/games')).games;
     const old = { games: { [made]: { ...now[made], n: { pt: 'Cópia antiga', en: 'Old copy' } }, 'coach-gone0000': { ...now[made], n: { pt: 'Apagado', en: 'Deleted since' } } } };
     const keptOld = (context) => context.addInitScript((value) => {
@@ -490,10 +492,10 @@ export async function tvSteps({ visitor, step, until, stored, seed, touch, addre
     const builder = await visitor(people.coach);
     await keptOld(builder.context());
     gamesRead(builder);
-    await builder.open('', '#lesson');
-    await builder.locator(`#selGame option[value="${made}"]`).waitFor({ state: 'attached' });
+    await builder.open();
     await builder.locator('#account').click();
     await builder.locator('#accountMenu #signIn').click();
+    await builder.locator('#sidebar a[href="#lesson"]').click();
     await builder.locator('[data-designer="open"]').waitFor();
     await until(async () => (await builder.locator(`#selGame option[value="${made}"]`).textContent()) === `${now[made].n.en} · coach’s game`, 'the game as saved now');
     assert.equal(await builder.locator('#selGame option[value="coach-gone0000"]').count(), 0, 'a game deleted since is gone');
@@ -506,8 +508,9 @@ export async function tvSteps({ visitor, step, until, stored, seed, touch, addre
     await student.locator('#account').click();
     await student.locator('#accountMenu #signIn').click();
     await student.locator('#account[aria-label*="Test"]').waitFor();
-    await student.waitForTimeout(1500);
-    assert.equal(await student.locator(`#selGame option[value="${made}"]`).textContent(), 'Old copy · coach’s game', 'this browser\'s copy of a few minutes ago');
+    await until(() => student.evaluate(async () => (await import('/js/state.js')).state.adminKnown), 'the admin answer');
+    await student.locator('main :is(.part-card, .week)').first().waitFor();
+    assert.equal(await student.locator('#selGame').count(), 0, 'no lesson builder for a student');
     assert.equal(student.gamesReads, 0, 'no read for a student');
     await student.context().close();
   });

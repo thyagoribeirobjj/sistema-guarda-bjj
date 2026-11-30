@@ -5,7 +5,7 @@ import { state, readHash } from './state.js';
 import { t } from './strings.js';
 import { moduleView, curriculumView, weekView, treeView, methodView, searchView } from './views.js';
 import { accountButton, accountMenu } from './account.js';
-import { bottomBar, sidebar, partSwitcher, noteWeekSeen } from './nav.js';
+import { bottomBar, sidebar, partSwitcher, noteWeekSeen, coachPage } from './nav.js';
 import { openPanel, closePanel, panelOpen, sameControl } from './panel.js';
 import { lessonView, showCoachGames } from './lesson.js';
 import { coachGames, followCoachGames } from './coach-games.js';
@@ -23,6 +23,8 @@ const pages = { curriculum: curriculumView, semana: weekView, meu: treeView, kid
 
 export function isPage(view) {
   if (view === 'kids') return kidsPage();
+  // The coach's pages are for admins. Until the admin answer arrives, a link to one waits for it (waitingForAdmin()).
+  if (coachPage(view)) return state.admin || !state.adminKnown;
   return isModule(view) || (view in pages && (view !== 'semana' || state.week));
 }
 
@@ -99,7 +101,11 @@ export function renderNavigation() {
   $('switcher').hidden = !switcher;
 }
 
+// A coach's page opened before the admin answer arrived: nothing shows until it does, then the page or the first page.
+const waitingForAdmin = () => !state.search && coachPage(state.view) && !state.admin;
+
 function mainView() {
+  if (waitingForAdmin()) return html`<p class="intro">${t('loading')}</p>`;
   if (state.search) return searchView();
   return isModule(state.view) ? moduleView(state.view) : pages[state.view]();
 }
@@ -118,13 +124,12 @@ export function renderCookieBar() {
   $('cookieBar').hidden = !bar;
 }
 
-// The coaches' own games (site/games): read once the lesson builder opens, never on an ordinary visit. They join the
-// game lists where they are. An admin always gets them fresh from the database, also when the account turns out to
-// be an admin's after this browser's copy was shown.
+// The coaches' own games (site/games): read once the lesson builder opens (admins only), never on an ordinary visit.
+// They join the game lists where they are. An admin always gets them fresh from the database.
 function followLessonGames() {
-  if (state.view !== 'lesson' || state.search || !state.online) return;
-  if (coachGames.loaded && (coachGames.fresh || !state.admin)) return;
-  followCoachGames({ fresh: state.admin }).then(() => {
+  if (state.view !== 'lesson' || state.search || !state.online || !state.admin) return;
+  if (coachGames.loaded && coachGames.fresh) return;
+  followCoachGames({ fresh: true }).then(() => {
     if (state.view !== 'lesson' || state.search) return;
     showCoachGames();
     adoptMain();
@@ -137,7 +142,7 @@ export function render() {
   renderNavigation();
   draw($('main'), mainView());
   renderCookieBar();
-  if (!state.search) countView(state.view, $('main').querySelector('h2')?.textContent || document.title);
+  if (!state.search && !waitingForAdmin()) countView(state.view, $('main').querySelector('h2')?.textContent || document.title);
   followLessonGames();
 }
 

@@ -17,10 +17,14 @@ import './page-events.js';
 // (js/page.js draws it, js/actions.js and js/page-events.js answer the person).
 
 async function accountChanged(user) {
+  // Signed out: no coach's tools from now on. Another account: its own admin answer is awaited.
+  if (!user) state.admin = false;
+  else if (user.uid !== state.account?.uid) state.adminKnown = false;
   state.account = user;
   holdCountingFor(user);
   const known = await useAccount(user);
   state.admin = user ? await isAdmin(user.email) : false;
+  state.adminKnown = true;
   if (!user || known) classKnown();
   await followKids();
   if (!isPage(state.view)) state.view = firstPage();
@@ -55,6 +59,12 @@ async function start() {
 
   state.online = await startFirebase();
   if (!state.online) {
+    // Nobody signs in without Firebase, so nobody is an admin: a coach's page goes to the first page.
+    state.adminKnown = true;
+    if (!isPage(state.view)) {
+      state.view = firstPage();
+      render();
+    }
     awaitAccount(false);
     redrawPanel(null);
     return;

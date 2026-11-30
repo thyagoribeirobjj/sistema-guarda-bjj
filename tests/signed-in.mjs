@@ -38,6 +38,7 @@ const people = {
   stale: { sub: 'student-kit', email: 'kit@example.com', email_verified: true, name: 'Kit Test' },
   lost: { sub: 'student-lia', email: 'lia@example.com', email_verified: true, name: 'Lia Test' },
   leaver: { sub: 'student-max', email: 'max@example.com', email_verified: true, name: 'Max Test' },
+  learner: { sub: 'student-nia', email: 'nia@example.com', email_verified: true, name: 'Nia Test' },
   coach: { sub: 'coach-caio', email: 'caio@example.com', email_verified: true, name: 'Caio Coach' },
   coach2: { sub: 'coach-duda', email: 'duda@example.com', email_verified: true, name: 'Duda Coach' },
 };
@@ -663,7 +664,7 @@ await step('editing this week keeps the prepared week, and this week cannot be d
   assert.deepEqual((await stored('site/weeks')).weeks.map((one) => one.weekOf), [oldWeek.weekOf, pastWeek.weekOf], 'the same week edited is not filed');
 });
 
-await coachSteps({ coach, step, stored, until, today });
+await coachSteps({ coach, step, stored, until, today, visitor, people, uid });
 
 await step('cancelling next week removes it, and it can be prepared again', async () => {
   await coach.locator('[data-form="next"]').click();
