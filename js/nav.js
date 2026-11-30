@@ -7,7 +7,8 @@ import { heart } from './views.js';
 
 // The site's navigation, described once. The bottom bar (phones), the sidebar (desktop) and the account menu's
 // Coach section are all drawn from these two lists. A new part of the fight needs nothing here: Curriculum lists
-// content.order. A new coach tool is one more entry in `coach` (and its view in `pages`, js/page.js).
+// content.order. A new coach tool is one more entry in `coach` (and its view in `pages`, js/page.js). The Coach
+// section, and the coach's pages, are for admins only.
 const icon = (paths) => html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 const calendarIcon = icon(html`<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>`);
 const curriculumIcon = icon(html`<path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/>`);
@@ -30,8 +31,11 @@ const students = [
 const coach = [
   { view: 'lesson', label: 'lesson', icon: lessonIcon },
   { view: 'method', label: 'method', icon: methodIcon },
-  { href: 'admin.html', id: 'adminLink', label: 'admin', icon: adminIcon, shown: () => state.admin },
+  { href: 'admin.html', id: 'adminLink', label: 'admin', icon: adminIcon },
 ];
+
+// The coach's pages (#lesson, #method): admins only.
+export const coachPage = (view) => coach.some((item) => item.view === view);
 
 const shown = (items) => items.filter((item) => !item.shown || item.shown());
 const hrefOf = (item) => item.href || `#${item.view}`;
@@ -105,7 +109,8 @@ function sidebarItem(item) {
 }
 
 export function sidebar() {
-  return html`${shown(students).map(sidebarItem)}<div class="side-coach"><span class="menu-label">${t('coach')}</span>${shown(coach).map(sidebarItem)}</div>
+  const coachSection = state.admin ? html`<div class="side-coach"><span class="menu-label">${t('coach')}</span>${coach.map(sidebarItem)}</div>` : '';
+  return html`${shown(students).map(sidebarItem)}${coachSection}
     <a class="side-foot" href="#privacy" ${current(currentView() === 'privacy')}>${t('privacy')}</a>`;
 }
 
@@ -117,10 +122,11 @@ export function partSwitcher() {
     <div class="menu part-menu" id="partMenu" role="menu" aria-label="${t('partsOfFight')}" hidden>${partLinks(true)}</div>`;
 }
 
-// The account menu's Coach section: the same entries as the sidebar's.
-export function coachMenu() {
+// The account menu's Coach section, for admins only: the same entries as the sidebar's, then `more` (the menu's own).
+export function coachMenu(more = '') {
+  if (!state.admin) return '';
   return html`<div class="menu-section" role="group" aria-label="${t('coach')}"><span class="menu-label">${t('coach')}</span>${
-    shown(coach).map((item) => html`<a role="menuitem" href="${hrefOf(item)}" ${item.id ? html`id="${item.id}"` : ''} ${current(currentView() === item.view)}>${item.icon}${t(item.label)}</a>`)}</div>`;
+    coach.map((item) => html`<a role="menuitem" href="${hrefOf(item)}" ${item.id ? html`id="${item.id}"` : ''} ${current(currentView() === item.view)}>${item.icon}${t(item.label)}</a>`)}${more}</div>`;
 }
 
 // ---- menus (the account menu and the part switcher) ----

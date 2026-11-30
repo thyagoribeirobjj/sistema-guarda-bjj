@@ -7,8 +7,8 @@ import { coachMenu } from './nav.js';
 import { beltName } from './views.js';
 import { cookiesOffered } from './analytics.js';
 
-// The header's account button and its menu: sign in or out, the coach's tools, the belt and theme pickers, privacy.
-// Without Firebase (a local preview) the menu has no sign-in, only the coach's tools and the themes.
+// The header's account button and its menu: sign in or out, the belt and theme pickers, privacy, and for admins the
+// coach's tools. Without Firebase (a local preview) the menu has no sign-in and nobody is an admin.
 const themeName = (theme) => t(`theme${theme.charAt(0).toUpperCase()}${theme.slice(1)}`);
 const personIcon = html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>`;
 const signOutIcon = html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>`;
@@ -46,16 +46,20 @@ const tvIcon = html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 const cookieIcon = html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 4 4 0 0 1-5-5 4 4 0 0 1-4-4z"/><path d="M8.5 13.5h.01M12 17h.01M15.5 14.5h.01"/></svg>`;
 
 // "Cookies" reopens the cookie bar; only when the site counts visits at all (js/analytics.js).
-const privacyLink = () => html`<button type="button" role="menuitem" data-tv>${tvIcon}${t('showOnTv')}</button><a role="menuitem" href="#privacy">${shieldIcon}${t('privacy')}</a>${
+const privacyLink = () => html`<a role="menuitem" href="#privacy">${shieldIcon}${t('privacy')}</a>${
   cookiesOffered() ? html`<button type="button" role="menuitem" id="cookieChoice">${cookieIcon}${t('cookies')}</button>` : ''}`;
+
+// The Coach section, with "Show on the TV": admins only. It comes last in the menu, so when the admin answer arrives
+// after the account it adds itself below everything and moves nothing the person may be about to tap.
+const coachSection = () => coachMenu(html`<button type="button" role="menuitem" data-tv>${tvIcon}${t('showOnTv')}</button>`);
 
 export function accountMenu() {
   const account = state.account;
-  if (!state.online) return html`${coachMenu()}${beltPicker()}${themePicker()}${privacyLink()}`;
+  if (!state.online) return html`${beltPicker()}${themePicker()}${privacyLink()}`;
   if (!account) {
     return html`<button type="button" role="menuitem" id="signIn">${personIcon}${t('signInWithGoogle')}</button><p class="menu-hint" role="none">${t('signInHint')}</p>${
-      privacyLink()}${coachMenu()}${beltPicker()}${themePicker()}`;
+      privacyLink()}${beltPicker()}${themePicker()}`;
   }
   return html`<div class="menu-who" role="none">${account.displayName ? html`<b>${account.displayName}</b>` : ''}<span>${account.email}</span></div>${
-    coachMenu()}${beltPicker()}${themePicker()}${privacyLink()}<button type="button" role="menuitem" id="signOut">${signOutIcon}${t('signOut')}</button>`;
+    beltPicker()}${themePicker()}${privacyLink()}<button type="button" role="menuitem" id="signOut">${signOutIcon}${t('signOut')}</button>${coachSection()}`;
 }

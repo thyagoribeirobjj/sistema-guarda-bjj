@@ -12,6 +12,9 @@ export const state = {
   online: false,
   account: null,
   admin: false,
+  // Whether the admin answer for the account has arrived (or there is no account to ask about): until then a coach's
+  // page waits instead of sending the person to the first page.
+  adminKnown: false,
   treeOrder: 'tree',
   confirmEmptyTree: false,
   beltFilter: '',

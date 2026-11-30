@@ -59,7 +59,7 @@ export async function kidsSteps({ open, openLate, step, hits, analyticsCookies, 
     await visit.keyboard.press('Escape');
     await visit.locator('#sidebar a[href="#kids"]').click();
     await visit.locator(`main .world [data-technique="${id}"]`).first().click();
-    for (const there of ['#noteBox', '[data-progress]', '[data-tv]']) assert.equal(await visit.locator(`#panel ${there}`).count() > 0, true, `${there} for both classes`);
+    for (const there of ['#noteBox', '[data-progress]']) assert.equal(await visit.locator(`#panel ${there}`).count() > 0, true, `${there} for both classes`);
     await visit.context().close();
   });
 

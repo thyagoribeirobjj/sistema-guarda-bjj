@@ -118,7 +118,7 @@ function panelContent(id) {
   const steps = (technique.s || []).map((pair) => html`<li>${settings.language === 'pt' ? pair[0] : pair[1]}</li>`);
   const links = whereToGo(technique);
   const nextStage = module.stages[stageIndex + 1];
-  // The kids class: no free text, no "Drilling" / "Got it" to mix up with "I did it", no TV.
+  // The kids class: no free text, no "Drilling" / "Got it" to mix up with "I did it", no TV. "Show on the TV" is for admins.
   const kidsOnly = settings.audience === 'kids';
   return html`<div class="panel-top"><button type="button" class="pback" id="panelBack" ${state.panel.history.length ? '' : 'hidden'}>← ${t('back')}</button>${stepButtons(id)}<button type="button" class="close" id="panelClose" aria-label="${t('close')}">×</button></div>
     ${technique.mine ? html`<span class="mine">★ ${t('mine')}</span> ` : ''}${technique.g ? html`<span class="gtag">G</span>` : ''}
@@ -126,7 +126,7 @@ function panelContent(id) {
     <div class="from">${text(module.title)} · ${t('stage')} ${stageIndex + 1}: ${text(stage.name)}${minBeltOf(id) ? ` · ${t('minBelt')}: ${beltName(minBeltOf(id))}` : ''}</div>
     <div class="actions panel-actions"><button type="button" class="fav-btn" data-favorite="${id}" aria-pressed="${favorite}">${heart(favorite)}${t(favorite ? 'inTree' : 'addToTree')}</button>
     <button type="button" class="chipbtn" data-share="${id}">${t('share')}</button>
-    ${kidsOnly ? '' : html`<button type="button" class="chipbtn" data-tv>📺 ${t('showOnTv')}</button>`}<span class="status" id="shareStatus" role="status"></span></div>
+    ${kidsOnly || !state.admin ? '' : html`<button type="button" class="chipbtn" data-tv>📺 ${t('showOnTv')}</button>`}<span class="status" id="shareStatus" role="status"></span></div>
     ${kidsOnly ? '' : html`<div class="marks" role="group" aria-label="${t('myProgress')}">${['learning', 'done'].map((mark) => html`<button type="button" class="chipbtn" data-progress="${id}:${mark}" aria-pressed="${progressOf(id) === mark}">${progressMarks[mark]} ${t(mark)}</button>`)}</div>`}
     ${videoPreview(media.video)}
     ${media.diagram ? html`<div class="diagram" id="panelDiagram"></div>` : ''}

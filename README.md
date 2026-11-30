@@ -9,14 +9,14 @@ Live site: <https://sistemaguarda.com>
 
 | | Anyone | Signed in with Google | Admin |
 |---|---|---|---|
-| Browse the curriculum (every part of the fight), and the coach's tools: the lesson builder and the method | ✓ | ✓ | ✓ |
+| Browse the curriculum (every part of the fight) | ✓ | ✓ | ✓ |
 | See this week's class ("Esta semana") and past weeks | ✓ | ✓ | ✓ |
 | Share a technique (the phone's share sheet, or the link is copied) | ✓ | ✓ | ✓ |
 | Search techniques by name or by a word in their description | ✓ | ✓ | ✓ |
 | Switch language (PT / EN) and theme (six, in the account menu) | ✓ in this browser | ✓ on every device | ✓ |
 | Build "Minha árvore" (♥ favorite techniques, in their own order) | ✓ in this browser | ✓ on every device | ✓ |
-| Plan a class in the lesson builder | ✓ in this browser | ✓ on every device | ✓ |
 | Watch a move's video and see its diagram | ✓ | ✓ | ✓ |
+| The coach's tools: plan a class in the lesson builder, the method, "Show on the TV" | | | ✓ |
 | Change this week's class (`admin.html`); the previous week moves into past weeks | | | ✓ |
 | Attach a video or diagram to a move (from the move's panel) | | | ✓ |
 
@@ -24,8 +24,9 @@ When someone signs in for the first time, the settings and favorites from their 
 
 **Finding your way:** This week, Curriculum (a card for each part of the fight) and My tree. On a phone they sit in a
 bar at the bottom of the screen, with Search; inside a part, the bar at the top jumps to another part. On a computer
-they're in a sidebar on the left. The coach's tools (lesson builder, method, and Admin for admins) are in the account
-menu (the round button at the top right), and at the bottom of the sidebar on a computer.
+they're in a sidebar on the left. For admins, the coach's tools (lesson builder, method, Admin and "Show on the
+TV") are at the foot of the account menu (the round button at the top right), and at the bottom of the sidebar on a
+computer. Nobody else sees them. The TV screen itself (`/?tv#screen`) opens for anyone: a TV never signs in.
 
 **Admins write in one language.** On the admin page, pick PT or EN and fill each field once; the other language is
 translated automatically when you save, and you can correct it.
