@@ -181,6 +181,7 @@ select{width:100%;font:500 14px var(--body);padding:8px 10px;border:1px solid va
 .menu-who{display:grid;padding:8px 10px 10px;margin-bottom:4px;border-bottom:1px solid var(--line);min-width:0}
 .menu-who b,.menu-who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .menu-who span{font-size:13px;color:var(--muted)}
+.menu-who + .menu-themes{border-top:0} /* the name's line is the divider: the part under it draws none of its own */
 /* small helpers that replace inline styles */
 /* The sheet's top row (back, previous / next, close) stays in reach while the technique is read. */
 /* Sticky offsets count from inside the sheet's padding, so top takes the padding back: nothing shows above the row. */

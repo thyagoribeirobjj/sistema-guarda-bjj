@@ -1,10 +1,10 @@
 // The coach's tools in tests/signed-in.mjs, against the emulators: they are for admins. The Coach section at the foot
 // of the account menu and the sidebar (Method, the lesson builder, Admin, "Show on the TV"), a lesson builder choice
 // and the coach's #lesson surviving a reload, "Show on the TV" from a technique and its link to the TV screen, the
-// Coach section arriving late in an open menu without moving it, a student seeing none of it; then a minimum belt
-// saved from a technique's sheet says so where the coach is, and the week form's "Chosen" row, its refusal of a week
-// with no techniques and the next-week form's own words. tools: what signed-in.mjs uses itself; coach: the coach's
-// page, signed in.
+// Coach section arriving late in an open menu without moving it, a student seeing none of it, one divider under the
+// name and email; then a minimum belt saved from a technique's sheet says so where the coach is, and the week form's
+// "Chosen" row, its refusal of a week with no techniques and the next-week form's own words. tools: what
+// signed-in.mjs uses itself; coach: the coach's page, signed in.
 import assert from 'node:assert/strict';
 
 const codeLetters = /^[2-9A-HJKMNP-Z]{5}$/;
@@ -15,6 +15,15 @@ const adminKnown = (page) => page.evaluate(async () => (await import('/js/state.
 const places = (page, selector) => page.locator(selector).evaluateAll((items) => Object.fromEntries(items.map((item) => [
   item.id || item.getAttribute('href') || item.dataset.themeChoice || item.dataset.beltChoice || item.dataset.audienceChoice || item.textContent,
   Math.round(item.getBoundingClientRect().top)])));
+// Two dividers drawn one just under the other in the open account menu: a line at the foot of one part and another at
+// the head of the next, with almost no gap between them.
+const doubleLines = (page) => page.locator('#accountMenu > *').evaluateAll((parts) => parts.slice(1).flatMap((part, i) => {
+  const before = parts[i];
+  const lineBelow = parseFloat(getComputedStyle(before).borderBottomWidth) > 0;
+  const lineAbove = parseFloat(getComputedStyle(part).borderTopWidth) > 0;
+  const gap = part.getBoundingClientRect().top - before.getBoundingClientRect().bottom;
+  return lineBelow && lineAbove && gap < 12 ? [`${before.className || before.id} / ${part.className || part.id}`] : [];
+}));
 
 export async function coachSteps({ coach, step, stored, until, today, visitor, people, uid }) {
   await step('the coach finds the Coach section at the foot of the account menu and the sidebar, and Method and the lesson builder open from it', async () => {
@@ -23,6 +32,7 @@ export async function coachSteps({ coach, step, stored, until, today, visitor, p
     await coach.locator('#account').click();
     const section = coach.locator('#accountMenu > .menu-section:last-child');
     for (const there of coachLinks) assert.equal(await section.locator(there).count(), 1, `${there} in the Coach section, last in the menu`);
+    assert.deepEqual(await doubleLines(coach), [], 'one divider between the parts of the menu, never two');
     await section.locator('a[href="#method"]').click();
     await coach.locator('main .principles').first().waitFor();
     assert.ok((await coach.locator('main .mstep').first().boundingBox()).height > 60, 'the method steps stand as cards, not as the panel\u2019s round buttons');
@@ -127,6 +137,7 @@ export async function coachSteps({ coach, step, stored, until, today, visitor, p
       for (const missing of [...coachLinks, '.menu-section', '.side-coach']) assert.equal(await student.locator(`${where} ${missing}`).count(), 0, `no ${missing} in ${where}`);
     }
     assert.doesNotMatch(await student.locator('#accountMenu').textContent(), /\bCoach\b/);
+    assert.deepEqual(await doubleLines(student), [], 'one divider under the name and email, not two where the Coach section was');
     for (const view of ['lesson', 'method']) {
       // A link opened afresh, signed in (going to it from another page of the site only changes the address).
       await student.open('', `#${view}`);
