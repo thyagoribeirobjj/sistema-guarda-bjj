@@ -13,18 +13,14 @@ import { elapsedSince, pressAnswered, pressSaved, forgetPresses } from './remote
 import { askOrAct, answerAsked, asked, forgetAsking } from './remote-ask.js';
 import { rememberedTvs, keepTvs, keepAwake, awakeAsked, awakeAgainOnReturn, sayWhileWaiting } from './remote-phone.js';
 
-// The coach's phone as the TV's remote (admin page, "Run on the TV", admin.html#tv; the TV's square opens
-// admin.html#tv=<code>). The phone remembers its TVs (sg-tvs, this browser only). Each TV has its own session,
-// tv/{code}, so each keeps its own clock, and any admin can control any TV whose code they have.
-// Every button reads the session first, since another coach may have changed it; the phone then runs the clock
-// itself from its own change, as the TV does from its arrival.
+// Coach's phone TV remote (admin.html#tv); remembers TVs in sg-tvs and runs each TV's clock from tv/{code}.
 let slot = null;
 let tvs = [];
 let current = '';
 let session = null;
-let knownAt = 0; // performance.now() when session.clock was true
-let mine = ''; // the mark of this phone's last change
-const sent = new Set(); // the marks of this phone's changes to this TV
+let knownAt = 0;
+let mine = '';
+const sent = new Set();
 let choice = '';
 let adding = false;
 let typed = '';
@@ -35,7 +31,6 @@ let built = { named: undefined, games: null, steps: [] };
 
 export const remoteAsked = () => /^#tv(=|$)/.test(location.hash);
 
-// The session's steps, built again only when what it shows, or the coaches' games, change.
 function steps() {
   const named = JSON.stringify(session?.show ?? null);
   if (built.named !== named || built.games !== coachGames.games) {
@@ -133,38 +128,43 @@ const named = () => (choice === 'lesson' ? { lesson: lessonShow(settings.lesson,
 // One change at a time, in the order pressed: two quick presses of Next move two parts, not one.
 let sending = Promise.resolve();
 function send(change) {
-  // Said at once, so a press without a connection is never silent; the change itself clears it.
+  const code = current;
   say(t('remoteSending'));
-  sending = sending.then(() => sendNow(change));
+  sending = sending.then(() => sendNow(code, change));
   return sending;
 }
 
-// The session is read and written in one change (changeTv): if another coach's press or a game saved in the designer
-// lands in between, this press is worked out again on top of it, so neither is lost (each try starts from what the
-// phone knew before this press, never from its own try that was not saved).
-async function sendNow(change) {
-  const code = current;
-  const known = { session, knownAt, mine };
+// The session is read and written in one change; if it fails, the phone rolls back what it showed.
+async function sendNow(code, change) {
+  if (!code) return;
+  const known = code === current ? { session, knownAt, mine } : null;
   let sentAt = 0;
   try {
     await changeTv(code, async (stored) => {
-      ({ session, knownAt, mine } = known);
-      await adopt(stored);
-      const base = session || { name: tvs.find((tv) => tv.code === code)?.name || '', show: null, clock: startClock([]), beeps: true };
-      const now = session?.show ? position() : base.clock;
-      const next = { ...base, language: settings.language, ...change(base, steps(), now), stamp: newStamp() };
-      mine = next.stamp;
-      sent.add(mine);
-      session = next;
-      knownAt = performance.now();
-      status = '';
-      drawClock();
+      if (code === current) { ({ session, knownAt, mine } = known); await adopt(stored); }
+      const active = code === current ? session : stored;
+      const base = active || { name: tvs.find((tv) => tv.code === code)?.name || '', show: null, clock: startClock([]), beeps: true };
+      const all = code === current ? steps() : showSteps(buildShow(base.show, coachGames.games));
+      const now = active?.show ? (code === current ? position() : advance(all, base.clock, elapsedSince(stored?.updatedAt, false))) : base.clock;
+      const next = { ...base, language: settings.language, ...change(base, all, now), stamp: newStamp() };
+      if (code === current) {
+        mine = next.stamp;
+        sent.add(mine);
+        session = next;
+        knownAt = performance.now();
+        status = '';
+        drawClock();
+      }
       sentAt = Date.now();
       return next;
     });
     if (code === current) pressAnswered(mine, sentAt, Date.now());
   } catch (error) {
     console.error(error);
+    if (code === current && known) {
+      ({ session, knownAt, mine } = known);
+      drawClock();
+    }
     say(t('tvSendFailed'));
   }
 }

@@ -50,13 +50,29 @@ export function lessonModule(lesson) {
   return content.modules[lesson.mod] ? lesson.mod : content.order[0];
 }
 
+// Resolves a lesson's picked technique: stable technique id, or legacy '<stage>-<technique>' positional key.
+function resolveLessonItem(module, key) {
+  const id = String(key || '');
+  for (const stage of module.stages) {
+    const found = stage.items.find((item) => item.id === id);
+    if (found) return { item: found, stage };
+  }
+  const legacy = /^(\d+)-(\d+)$/.exec(id);
+  if (!legacy) return null;
+  const stage = module.stages[Number(legacy[1])];
+  const item = stage?.items[Number(legacy[2])];
+  return item ? { item, stage } : null;
+}
+
+// Upgrades legacy '<stage>-<technique>' entries to stable technique ids and keeps each once.
+export function normalizeLessonItems(module, items) {
+  if (!module || !Array.isArray(items)) return [];
+  return [...new Set(items.map((key) => resolveLessonItem(module, key)?.item.id).filter(Boolean))];
+}
+
 export function planBlocks(lesson, coachGames = {}) {
   const module = content.modules[lessonModule(lesson)];
-  const chosen = (lesson.items || []).map((key) => {
-    const [si, ii] = String(key).split('-').map(Number);
-    const stage = module.stages[si];
-    return stage?.items[ii] ? { item: stage.items[ii], stage } : null;
-  }).filter(Boolean);
+  const chosen = (lesson.items || []).map((key) => resolveLessonItem(module, key)).filter(Boolean);
   const game = chosenGame(lesson, coachGames)?.game;
   const time = minutes[lesson.dur] || minutes[60];
   const drill = (language) => `${content.drill.b?.[language] || ''} ${content.drill.a?.[language] || ''}`.trim();

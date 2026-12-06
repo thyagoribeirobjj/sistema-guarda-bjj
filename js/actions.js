@@ -8,13 +8,9 @@ import { toggleParts, openMenu, closeMenus } from './nav.js';
 import { openPanel, redrawPanel, panelBack, closePanel, forgetDiagram, stepPanel, techniquesIn, pickWhereGroup } from './panel.js';
 import { sendWaiting } from './notes.js';
 import { youtubeId, videoPlayer } from './media.js';
-import { planText, remember as rememberLesson } from './lesson.js';
-import { designerActions } from './designer.js';
-import { privacyActions } from './privacy.js';
 import { closeDeletionNote, signOutOnPurpose } from './delete-data.js';
 import { chooseCookies, reopenCookieChoice, followAudience } from './analytics.js';
-import { kidsActions, followKids } from './kids.js';
-import { openTvSheet, castToTv, copyTvAddress, sendTvLink, toggleBigScreen } from './tv.js';
+import { features, loadKidsFeature } from './features.js';
 import { $, isPage, firstPage, adultPage, renderHeader, renderNavigation, renderCookieBar, render, search } from './page.js';
 
 // What each button and link on the site's page does (clickActions, for the click listener in js/page-events.js),
@@ -27,7 +23,11 @@ async function chooseAudience(audience) {
   changeSettings({ audience, belt: track.includes(settings.belt) ? settings.belt : '' });
   state.beltFilter = '';
   followAudience();
-  await followKids();
+  if (audience === 'adult') state.approvals = null;
+  else {
+    const kids = features.kids || await loadKidsFeature().catch(() => null);
+    if (kids) await kids.followKids();
+  }
   const leave = audience === 'kids' ? adultPage(state.view) : !isPage(state.view);
   const addressed = location.hash.slice(1);
   if (leave && !state.search && addressed !== firstPage()) location.hash = firstPage();
@@ -101,6 +101,13 @@ function moveFavorite(index, step) {
   changeSettings({ favorites });
 }
 
+function runLazy(actions, target) {
+  for (const [selector, action] of actions) {
+    const element = target.closest(selector);
+    if (element) { action(element); return; }
+  }
+}
+
 export const clickActions = [
   ['[data-lang]', (el) => { changeSettings({ language: el.dataset.lang }); render(); redrawPanel(); }],
   ['[data-favorite]', (el) => { toggleFavorite(el.dataset.favorite); render(); redrawPanel(); }],
@@ -120,11 +127,11 @@ export const clickActions = [
   }],
   ['[data-past-weeks]', showPastWeeks],
   ['[data-share]', (el) => shareTechnique(el.dataset.share)],
-  ['[data-tv]', () => { closeMenus(); openTvSheet(); }],
-  ['[data-tv-cast]', castToTv],
-  ['[data-tv-copy]', copyTvAddress],
-  ['[data-tv-send]', sendTvLink],
-  ['[data-tv-big]', toggleBigScreen],
+  ['[data-tv]', () => { closeMenus(); features.coach?.tv.openTvSheet(); }],
+  ['[data-tv-cast]', () => features.coach?.tv.castToTv()],
+  ['[data-tv-copy]', () => features.coach?.tv.copyTvAddress()],
+  ['[data-tv-send]', () => features.coach?.tv.sendTvLink()],
+  ['[data-tv-big]', (el) => features.coach?.tv.toggleBigScreen(el)],
   ['[data-step]', (el) => stepPanel(Number(el.dataset.step))],
   ['[data-where-group]', (el) => pickWhereGroup(el.dataset.whereGroup)],
   // A technique opened from the page moves, with next and previous, through the others there (or in its week).
@@ -156,10 +163,10 @@ export const clickActions = [
     $('accountMenu').querySelector(`[data-theme-choice="${el.dataset.themeChoice}"]`)?.focus();
   }],
   ['[data-audience-choice]', (el) => chooseAudience(el.dataset.audienceChoice)],
-  ...kidsActions(() => render()),
-  ...designerActions(() => render()),
+  ['[data-claim], [data-unclaim], [data-retry-approvals]', (el) => { if (features.kids) runLazy(features.kids.kidsActions(() => render()), el); }],
+  ['[data-designer], [data-designer-remove], [data-designer-delete], [data-designer-replace]', (el) => { if (features.coach) runLazy(features.coach.designer.designerActions(() => render()), el); }],
   // The TV remote runs the plan shown here, so it is kept first.
-  ['[data-lesson-to-tv]', rememberLesson],
+  ['[data-lesson-to-tv]', () => features.coach?.lesson.remember()],
   ['[data-belt-choice]', (el) => {
     const belt = el.dataset.beltChoice;
     changeSettings({ belt: settings.belt === belt ? '' : belt });
@@ -172,7 +179,7 @@ export const clickActions = [
   ['#signIn', () => { closeMenus(); signIn().catch(() => alert(t('signInFailed'))); }],
   // A note typed just now is saved to the account before signing out clears it from this device.
   ['#signOut', async () => { closeMenus(true); await sendWaiting(); signOutOnPurpose(); }],
-  ...privacyActions(() => render()),
+  ['[data-delete-data]', (el) => { if (features.privacy) runLazy(features.privacy.privacyActions(() => render()), el); }],
   ['#closeDeletionNote', () => { closeDeletionNote(); renderCookieBar(); }],
   ['[data-cookies]', (el) => { chooseCookies(el.dataset.cookies); renderCookieBar(); }],
   ['#cookieChoice', () => {
@@ -181,7 +188,7 @@ export const clickActions = [
     renderCookieBar();
     $('cookieBar').querySelector('[aria-pressed="true"], button')?.focus();
   }],
-  ['#copyPlan', () => navigator.clipboard.writeText(planText()).then(
+  ['#copyPlan', () => features.coach && navigator.clipboard.writeText(features.coach.lesson.planText()).then(
     () => { $('copyStatus').textContent = t('copied'); },
     () => { $('copyStatus').textContent = t('copyFailed'); },
   )],

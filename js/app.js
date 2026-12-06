@@ -1,32 +1,49 @@
 import { loadContent } from './content.js';
+import { html } from './html.js';
 import { startFirebase, onAccountChange, isAdmin, loadWeek, lastSeen } from './firebase.js';
 import { loadMedia } from './firebase-media.js';
-import { applyTheme, useAccount } from './settings.js';
-import { state } from './state.js';
+import { applyTheme, settings, useAccount } from './settings.js';
+import { state, startTvMode, tvScreenAsked } from './state.js';
 import { t } from './strings.js';
 import { redrawPanel, panelOpen } from './panel.js';
 import { awaitAccount } from './notes.js';
 import { weekOn, localDate } from './week.js';
 import { startAnalytics, onCookieChoiceChange, holdCountingFor, classKnown } from './analytics.js';
-import { followKids } from './kids.js';
-import { startTvMode, tvScreenAsked } from './tv.js';
+import { features, loadCoachTools, loadKidsFeature } from './features.js';
 import { $, isPage, firstPage, renderHeader, renderCookieBar, render, route } from './page.js';
 import './page-events.js';
 
 // Starts the site: the curriculum, then the database and the account, which arrive while the page is used
 // (js/page.js draws it, js/actions.js and js/page-events.js answer the person).
 
+async function syncKids() {
+  if (settings.audience === 'adult') {
+    state.approvals = null;
+    return;
+  }
+  const kids = features.kids || await loadKidsFeature().catch(() => null);
+  if (kids) await kids.followKids();
+}
+
+let accountTurn = 0;
 async function accountChanged(user) {
+  const turn = ++accountTurn;
   // Signed out: no coach's tools from now on. Another account: its own admin answer is awaited.
   if (!user) state.admin = false;
   else if (user.uid !== state.account?.uid) state.adminKnown = false;
   state.account = user;
   holdCountingFor(user);
   const known = await useAccount(user);
-  state.admin = user ? await isAdmin(user.email) : false;
+  if (turn !== accountTurn) return;
+  const admin = user ? await isAdmin(user.email) : false;
+  if (turn !== accountTurn) return;
+  if (admin) await loadCoachTools().catch((error) => console.error(error));
+  if (turn !== accountTurn) return;
+  state.admin = admin;
   state.adminKnown = true;
   if (!user || known) classKnown();
-  await followKids();
+  await syncKids();
+  if (turn !== accountTurn) return;
   if (!isPage(state.view)) state.view = firstPage();
   render();
   redrawPanel(null);
@@ -45,10 +62,10 @@ async function start() {
     return startTvScreen();
   }
   try {
-    // The kids' challenges only for the kids class (or both): nothing more to load for an adult.
-    await Promise.all([loadContent(), followKids()]);
+    // The kids' challenges and code only for the kids class (or both): nothing more to load for an adult.
+    await Promise.all([loadContent(), syncKids()]);
   } catch (error) {
-    $('main').innerHTML = `<p class="intro" role="alert">${t('loadFailed')}</p>`;
+    $('main').innerHTML = html`<p class="intro" role="alert">${t('loadFailed')}</p>`;
     throw error;
   }
   // The last copy this browser saw shows at once; a newer one replaces it below.

@@ -69,7 +69,7 @@ function storeChoice(value) {
 }
 
 export function cookiesOffered() {
-  return Boolean(analyticsId()) && settings.audience !== 'kids';
+  return Boolean(analyticsId()) && countable();
 }
 
 // "I train in" changed (here, or with the account arriving): the kids class switches counting off at once and
@@ -79,27 +79,27 @@ export function followAudience() {
   if (!countable()) page = null;
   if (!started || !analyticsId()) return;
   if (cookiesOffered()) {
-    if (choice === 'accepted') turnOn();
+    if (choice === 'accepted' && !classUnknown) turnOn();
     return;
   }
   barOpen = false;
   turnOff();
 }
 
-const countable = () => settings.audience !== 'kids';
-
-// A page opened for the television (?tv, js/tv.js) has no one at it to answer, so it does not ask. With no choice it counts nothing.
+// A page opened for the television (?tv, js/tv.js) is never counted and shows no cookie bar.
 const forTv = new URLSearchParams(location.search).has('tv');
+const countable = () => settings.audience !== 'kids' && !forTv;
 
 export function cookieBarShown() {
-  return cookiesOffered() && (barOpen || (!choice && !forTv));
+  return cookiesOffered() && (barOpen || !choice);
 }
 
-// Called once Firebase has started: someone who accepted before is counted again from this page on.
+// Called once Firebase has started: someone who accepted before is counted again from this page on (signed-in
+// visitors wait for classKnown() so a kids account never triggers an analytics download).
 let started = false;
 export function startAnalytics() {
   started = true;
-  if (cookiesOffered() && choice === 'accepted') turnOn();
+  if (cookiesOffered() && choice === 'accepted' && !classUnknown) turnOn();
 }
 
 // Only the latest call carries on, so pressing "Accept" twice while the code loads still counts the page once.
@@ -110,7 +110,7 @@ let switchedOff = false;
 async function turnOn() {
   const call = ++turnOnCalls;
   loading ||= loadAnalytics().then(async (loaded) => ((await loaded.sdk.isSupported()) ? loaded : null))
-    .catch((error) => { console.error(error); return null; });
+    .catch((error) => { console.error(error); loading = null; return null; });
   const loaded = await loading;
   if (!loaded || call !== turnOnCalls || choice !== 'accepted' || !cookiesOffered() || classUnknown) return;
   if (!analytics) {

@@ -7,6 +7,7 @@ export const coachStrings = {
   savedNext: { pt: 'Salvo. Aparece a partir de {day}.', en: 'Saved. It shows from {day}.' },
   chosenTechniques: { pt: 'Escolhidas', en: 'Chosen' },
   noTechniquesPicked: { pt: 'Escolha pelo menos uma técnica para a aula.', en: 'Pick at least one technique for the class.' },
+  needWeekDate: { pt: 'Escolha a data desta semana.', en: "Pick a date for this week's class." },
   replaceDesignQuestion: { pt: 'Começar deste jogo? O que você mudou aqui se perde.', en: 'Start from this game? What you changed here is lost.' },
   yesReplaceDesign: { pt: 'Sim, começar dele', en: 'Yes, start from it' },
   keepMyDesign: { pt: 'Não, manter o meu', en: 'No, keep mine' },

@@ -20,6 +20,7 @@ let db = null;
 let fb = {};
 let firebaseApp = null;
 let measurementId = '';
+let serverSkew = 0; // this device's clock minus Hosting's Date header (ms)
 
 // realtime: the TV screen (js/tv-screen.js) only. It needs the database's live updates, which only the full database
 // code has, and never signs in; every other page loads the smaller code (firestore-lite) and sign-in.
@@ -29,6 +30,8 @@ export async function startFirebase({ realtime = false } = {}) {
     // so the site still works there, just without sign-in or the database.
     const response = testPerson ? null : await fetch('/__/firebase/init.json');
     if (response && !response.ok) return false;
+    const serverDate = response ? Date.parse(response.headers.get('date') || '') : NaN;
+    if (Number.isFinite(serverDate)) serverSkew = Date.now() - serverDate;
     const config = testPerson ? { ...testConfig } : await response.json();
     config.authDomain = location.host;
 
@@ -56,6 +59,9 @@ export async function startFirebase({ realtime = false } = {}) {
 export function analyticsId() {
   return measurementId;
 }
+
+// Current time by the server's clock (from Hosting's Date header), so a mis-set device clock can't wipe TV sessions.
+export const serverNow = () => Date.now() - serverSkew;
 
 // Google Analytics' code, loaded only for someone who accepted it (js/analytics.js decides when).
 export async function loadAnalytics() {
@@ -151,7 +157,7 @@ export function loadWeek({ fresh = false } = {}) {
 }
 
 export async function saveWeek(week) {
-  await write('site/week', { ...week, updatedBy: auth.currentUser.email });
+  await write('site/week', week);
   forget('week');
 }
 
@@ -166,7 +172,7 @@ export async function loadPastWeeks({ fresh = false } = {}) {
 export async function archiveWeek(week) {
   const past = pastEntry(week);
   const older = ((await read('site/weeks'))?.weeks || []).filter((other) => other.weekOf !== past.weekOf);
-  await write('site/weeks', { weeks: [past, ...older].slice(0, pastWeeksKept), updatedBy: auth.currentUser.email });
+  await write('site/weeks', { weeks: [past, ...older].slice(0, pastWeeksKept) });
   forget('weeks');
 }
 

@@ -5,11 +5,9 @@ import { closeMenus, openedMenu, moveInMenu } from './nav.js';
 import { redrawPanel, closePanel, panelOpen, stepPanel, typing } from './panel.js';
 import { changeNote } from './notes.js';
 import { shrinkImage } from './media.js';
-import { changeLesson, redrawPlan } from './lesson.js';
-import { designerInput, designerChange } from './designer.js';
+import { features } from './features.js';
 import { $, drawn, adoptMain, render, search, route, keepFirstPage } from './page.js';
 import { clickActions, changeMedia } from './actions.js';
-import { followKidsOnReturn } from './kids.js';
 
 // The site's page listening: clicks, changes, typing, keys, the menus' focus and the address. Set up once, when
 // js/app.js loads.
@@ -49,16 +47,16 @@ document.addEventListener('change', (event) => {
     changeMedia(minBeltId, 'minBelt', async () => { await saveMinBelt(minBeltId, event.target.value); return event.target.value || null; });
     return;
   }
-  if (designerChange(event.target, render)) return;
-  const redraw = changeLesson(event.target);
+  if (features.coach?.designer.designerChange(event.target, render)) return;
+  const redraw = features.coach?.lesson.changeLesson(event.target);
   if (redraw === true) render();
-  else if (redraw === false) redrawPlan();
+  else if (redraw === false) features.coach.lesson.redrawPlan();
 });
 
 document.addEventListener('input', (event) => {
   if (event.target.id === 'search') search(event.target.value);
   if (event.target.dataset.note) changeNote(event.target.dataset.note, event.target.value);
-  if (designerInput(event.target)) adoptMain();
+  if (features.coach?.designer.designerInput(event.target)) adoptMain();
 });
 
 // The notes were replaced other than by typing here (another tab, forgotten): an open note box shows them now.
@@ -100,6 +98,6 @@ for (const type of ['pointerdown', 'keydown', 'wheel', 'focusin', 'hashchange'])
   window.addEventListener(type, keepFirstPage, { capture: true, passive: true });
 }
 window.addEventListener('hashchange', route);
-document.addEventListener('visibilitychange', () => followKidsOnReturn(render));
+document.addEventListener('visibilitychange', () => features.kids?.followKidsOnReturn(render));
 // A Google photo that doesn't load leaves the letter under it showing.
 document.addEventListener('error', (event) => { if (event.target.matches?.('#account img')) event.target.remove(); }, true);

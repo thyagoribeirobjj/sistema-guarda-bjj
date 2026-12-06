@@ -29,6 +29,7 @@ let accountSaved = false; // the account's settings exist in the database: read,
 let settingsSaved = () => {}; // tells js/notes.js the settings exist, so the notes may be started
 let loading = false;
 let changedWhileLoading = {};
+let accountTurn = 0;
 
 function readLocal() {
   try { return JSON.parse(localStorage.getItem(storageKey)) || {}; } catch { return {}; }
@@ -43,7 +44,7 @@ function merge(from, keep = false) {
   // The account's mark wins even on a first sign-in: this browser may have just noted a class nobody looked at.
   if (typeof from.seenWeek === 'string' && from.seenWeek && from.seenWeek.length <= 100) settings.seenWeek = from.seenWeek;
   if (Array.isArray(from.favorites)) settings.favorites = keep ? [...new Set([...from.favorites, ...settings.favorites])] : from.favorites;
-  if (from.progress && typeof from.progress === 'object') settings.progress = keep ? { ...from.progress, ...settings.progress } : from.progress;
+  if (isMap(from.progress)) settings.progress = keep ? { ...from.progress, ...settings.progress } : from.progress;
   if (isMap(from.claims)) settings.claims = keep ? { ...from.claims, ...settings.claims } : from.claims;
   if (isMap(from.lesson)) settings.lesson = from.lesson;
 }
@@ -74,9 +75,26 @@ function saved() {
   return lesson ? { ...kept, lesson } : kept;
 }
 
-function store() {
+function canonical(value) {
+  if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
+  if (isMap(value)) return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${canonical(value[key])}`).join(',')}}`;
+  return JSON.stringify(value);
+}
+
+function sameAsStored(fromDatabase, user) {
+  if (!fromDatabase) return false;
+  const { updatedAt, ...stored } = fromDatabase;
+  const local = { ...saved(), email: user.email, name: (user.displayName || '').slice(0, 100) };
+  return canonical(stored) === canonical(local);
+}
+
+function storeLocal() {
   try { localStorage.setItem(storageKey, JSON.stringify(saved())); } catch {}
-  if (!accountId) return;
+}
+
+function store(writeRemote = true) {
+  storeLocal();
+  if (!accountId || !writeRemote) return;
   const uid = accountId;
   saveUserSettings(uid, saved(), { create: !accountSaved }).then(() => {
     if (accountId === uid) settingsExist();
@@ -164,6 +182,7 @@ function knownSaved(uid) {
 
 // True once the account's settings are known (read, or found not saved yet), and so the class the person trains in.
 export async function useAccount(user) {
+  const turn = ++accountTurn;
   accountId = null;
   const previous = lastAccount();
   const settingsSavedBefore = user ? knownSaved(user.uid) : false;
@@ -191,11 +210,13 @@ export async function useAccount(user) {
     console.error(error);
     return;
   } finally {
-    loading = false;
+    if (turn === accountTurn) loading = false;
   }
+  if (turn !== accountTurn) return;
   // "Delete my data" was pressed here for this account and cut off: it is finished now, and signs out.
   if (deletionAsked(user.uid)) {
     const finishing = await finishDeletion(user.uid, fromDatabase);
+    if (turn !== accountTurn) return;
     if (finishing.error) console.warn('"Delete my data" could not finish:', finishing.error.code || finishing.error.message);
     if (finishing.outcome === 'finished' || finishing.outcome === 'sign-in') return accountDeleted();
     if (finishing.outcome === 'stopped' && finishing.settingsGone) return deletionStopped();
@@ -214,7 +235,7 @@ export async function useAccount(user) {
     if (!fromDatabase) localStorage.setItem(unconfirmedKey, user.uid);
   } catch {}
   if (fromDatabase) settingsExist();
-  store();
+  store(!sameAsStored(fromDatabase, user));
   applyTheme();
   return true;
 }

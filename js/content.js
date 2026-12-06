@@ -7,10 +7,10 @@ export const whereGroups = ['trans', 'sub', 'pos', 'esc', 'def', 'train'];
 
 const places = new Map();
 
-// index.html preloads content.json and curriculum.json; this fetch takes that download over (a preload is matched by
-// its address and mode, not by `cache`), so each is fetched once, still asked of the server on every visit.
+// index.html preloads content.json and curriculum.json; this fetch takes that download over (matching its address
+// and mode) so each is fetched once, and revalidated with ETag instead of forcing a full download every visit.
 async function loadJson(path) {
-  const response = await fetch(path, { cache: 'no-cache' });
+  const response = await fetch(path);
   if (!response.ok) throw new Error(`${path}: ${response.status}`);
   return response.json();
 }

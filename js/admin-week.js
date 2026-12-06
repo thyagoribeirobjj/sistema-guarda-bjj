@@ -9,30 +9,23 @@ import { page, accountLine, field } from './admin-page.js';
 import { fieldLabel, question, techniquePicker, chosenRow, showChosen, unpick, startFromPast, nextWeekStatus, dayName } from './admin-week-view.js';
 import { startPreparedWeek, fillTranslations, archiveIfNew } from './admin-saving.js';
 
-// The admin page's class of the week: this week's and next week's forms, their translations and saving them
-// (js/admin.js opens it once the admin is known).
 const main = document.getElementById('main');
 const emptyClass = () => ({ weekOf: '', title: {}, note: {}, techniques: [], handFixed: [] });
-// Two forms: this week ('week') and next week ('next'). For each, what is saved (null: next week not prepared),
-// what is in the form now, and the basis the translation decisions compare with: the saved class, or the past week
-// the admin started from.
 const forms = { week: { saved: emptyClass(), draft: emptyClass(), basis: emptyClass() }, next: { saved: null, draft: emptyClass(), basis: emptyClass() } };
 let showing = 'week';
 let { saved, draft: week, basis } = forms.week;
 let writingIn = 'pt';
-const editing = new Set(); // translation editors open now
-let asking = null; // the fields the admin is being asked about
+const editing = new Set();
+let asking = null;
 let saving = false;
 let confirmingCancel = false;
-let pastWeeks = null; // read when the admin asks to start from one
+let pastWeeks = null;
 const otherLanguage = () => (writingIn === 'pt' ? 'en' : 'pt');
 
-// The field in the language the admin writes in, with its translation underneath.
 function writingField(name, kind = 'text') {
   return html`${field(name, `${fieldLabel(name, showing === 'next')} (${writingIn.toUpperCase()})`, week[name]?.[writingIn] || '', kind)}${translationLine(name, kind)}`;
 }
 
-// The translation as a quiet line with an "Edit translation" button, or, once opened, as its own input.
 function translationLine(name, kind) {
   const other = otherLanguage();
   const translation = week[name]?.[other] || '';
@@ -159,17 +152,26 @@ async function save(answer) {
     const doc = { ...draft, from, handFixed: handFixedAfter(steps, handFixed, { saved: basis, to }), written: writtenAfter({ saved: basis, draft, from, to }) };
     const stored = await freshWeek();
     if (!stored) return;
+    const freshProblem = dateProblem(showing, doc.weekOf, { today: localDate(), thisWeekOf: classOf(stored).weekOf, nextWeekOf: stored.next?.weekOf });
+    if (freshProblem) {
+      lockForm(false);
+      document.getElementById('status').textContent = t(freshProblem);
+      document.getElementById('weekOf').focus();
+      return;
+    }
     let archivedOk = true;
     if (showing === 'week') {
-      // The same class with a corrected date is not a new week.
       archivedOk = await archiveIfNew(classOf(stored), doc);
       await saveWeek(stored.next ? { ...doc, next: stored.next } : doc);
+      forms.next.saved = stored.next ? classOf(stored.next) : null;
     } else {
       await saveWeek({ ...classOf(stored), next: doc });
+      forms.week.saved = classOf(stored);
     }
     saved = doc;
     week = doc;
     basis = doc;
+    forms[showing] = { saved, draft: week, basis };
     editing.clear();
     const savedLine = showing === 'next' ? t('savedNext').replace('{day}', dayName(doc.weekOf)) : t('saved');
     const messages = [translatedOk ? savedLine : t('translateFailed'), archivedOk ? '' : t('archiveFailed')];
@@ -244,6 +246,9 @@ main.addEventListener('change', (event) => {
 });
 
 main.addEventListener('click', (event) => {
+  if (event.target.id === 'signIn') { signIn().catch(() => alert(t('signInFailed'))); return; }
+  if (event.target.id === 'signOut') { signOutOnPurpose(); return; }
+  if (saving) return;
   const writing = event.target.closest('[data-writing]');
   const which = event.target.closest('[data-form]');
   const edit = event.target.closest('[data-edit]');
@@ -254,7 +259,7 @@ main.addEventListener('click', (event) => {
     redraw(() => { writingIn = writing.dataset.writing; asking = null; });
     document.querySelector(`[data-writing="${writingIn}"]`).focus();
   }
-  if (which && !saving) {
+  if (which) {
     redraw(() => showFormOf(which.dataset.form));
     document.querySelector(`[data-form="${showing}"]`).focus();
   }
@@ -279,8 +284,6 @@ main.addEventListener('click', (event) => {
   const unpicked = event.target.closest('[data-unpick]');
   if (unpicked) unpick(unpicked.dataset.unpick);
   if (answer) save(answer.dataset.answer);
-  if (event.target.id === 'signIn') signIn().catch(() => alert(t('signInFailed')));
-  if (event.target.id === 'signOut') signOutOnPurpose();
 });
 
 // The admin page always reads site/week fresh, and starts a prepared week whose date has come.

@@ -26,10 +26,11 @@ const otherLanguage = () => (settings.language === 'pt' ? 'en' : 'pt');
 const whole = (value, [low, high]) => Math.min(high, Math.max(low, Number.parseInt(value, 10) || low));
 const focus = (selector) => document.querySelector(selector)?.focus();
 
-function startDesign(from) {
-  const found = from ? findGame(from, coachGames.games) : null;
+function startDesign(from = '') {
+  const source = String(from || '');
+  const found = source ? findGame(source, coachGames.games) : null;
   const game = found ? copy(found) : blankGame();
-  design = { id: from.startsWith('coach-') && found ? from : '', from, base: copy(game), game, status: '', deleting: false, replacing: null };
+  design = { id: source.startsWith('coach-') && found ? source : '', from: source, base: copy(game), game, status: '', deleting: false, replacing: null };
 }
 
 const changedHere = () => JSON.stringify(copy(design.game)) !== JSON.stringify(design.base);
@@ -208,7 +209,7 @@ async function saveDesign(redraw) {
     if (gameProblems(game).length) throw new Error(`Not a game the clock can run: ${gameProblems(game).join(', ')}`);
     const id = design.id || newGameId();
     await keepAndShow(id, game);
-    design = { id, from: id, base: copy(game), game: copy(game), status: t(translated ? 'gameSaved' : 'gameSavedUntranslated'), deleting: false };
+    design = { id, from: id, base: copy(game), game: copy(game), status: t(translated ? 'gameSaved' : 'gameSavedUntranslated'), deleting: false, replacing: null };
   } catch (error) {
     console.error(error);
     design.status = t('saveFailed');
@@ -220,12 +221,14 @@ async function saveDesign(redraw) {
 }
 
 async function deleteDesign(answer, redraw) {
+  if (saving) return;
   if (answer !== 'yes') {
     design.deleting = answer === 'ask';
     redraw();
     focus(`[data-designer-delete="${design.deleting ? 'no' : 'ask'}"]`);
     return;
   }
+  saving = true;
   try {
     await keepAndShow(design.id, null);
     startDesign('');
@@ -234,6 +237,8 @@ async function deleteDesign(answer, redraw) {
     console.error(error);
     design.status = t('saveFailed');
     design.deleting = false;
+  } finally {
+    saving = false;
   }
   redraw();
   focus('#designFrom');

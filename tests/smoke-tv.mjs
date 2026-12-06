@@ -190,7 +190,7 @@ export async function tvSteps({ open, step, routeAnalytics, measurementId }) {
           const { lessonItemsLimit } = await import('/js/game-clock.js');
           await loadContent();
           // The part of the fight with the most techniques: a lesson can pick every one of them.
-          const [mod] = content.order.map((key) => [key, content.modules[key].stages.flatMap((stage, si) => stage.items.map((_, ii) => `${si}-${ii}`))]).sort((a, b) => b[1].length - a[1].length);
+          const [mod] = content.order.map((key) => [key, [...new Set(content.modules[key].stages.flatMap((stage) => stage.items.map((item) => item.id)))]]).sort((a, b) => b[1].length - a[1].length);
           return { mod: mod[0], keys: mod[1], limit: lessonItemsLimit };
         });
         const lesson = (count) => ({ lesson: { mod: items.mod, dur: '60', items: Array.from({ length: count }, (_, i) => items.keys[i % items.keys.length]), game: '' } });

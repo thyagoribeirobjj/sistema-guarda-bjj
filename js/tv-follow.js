@@ -1,3 +1,4 @@
+import { serverNow } from './firebase.js';
 import { tvsShowing, changeTv, listTvs, deleteTv } from './firebase-tv.js';
 import { buildShow, newStamp } from './tv-show.js';
 import { showSteps, advance, carryClock } from './game-clock.js';
@@ -34,7 +35,8 @@ const showsGame = (show, id) => show?.game === id || show?.lesson?.game === id;
 // list the TVs). A phone still remembers its TV; its next game starts a new session.
 export async function deleteOldSessions() {
   try {
-    const old = (await listTvs()).filter(({ session: stored }) => stored.updatedAt && Date.now() - stored.updatedAt > dayMs);
+    const now = serverNow();
+    const old = (await listTvs()).filter(({ session: stored }) => stored.updatedAt && now - stored.updatedAt > dayMs);
     await Promise.all(old.map(({ code }) => deleteTv(code).catch((error) => console.error(error))));
   } catch (error) {
     console.error(error);

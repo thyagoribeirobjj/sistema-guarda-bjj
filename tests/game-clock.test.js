@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   gameSteps, showSteps, totalSeconds, gameLength, clockText, startClock, advance, toggle, nextPart, backPart, addTime,
   restart, stepLength, timeLeft, rolesSwitched, gameProblems, clockGame, isOver, caughtUp, freshSlack, carryClock, pageAt, pageSeconds,
-  blockSteps,
+  blockSteps, maxSteps,
 } from '../js/game-clock.js';
 import { newCode, isCode, typedCode, codeLetters } from '../js/tv-code.js';
 
@@ -56,6 +56,19 @@ test('in a lesson plan the game fills its block: whole rounds again and again, t
   assert.equal(totalSeconds(plan), 600 + 900 + 180, 'the TV runs the plan\'s own minutes');
   assert.deepEqual([plan[0].kind, plan.at(-2).kind, plan.at(-2).say, plan.at(-2).block, plan.at(-1).block], ['block', 'block', 'Water', 1, 2]);
   assert.equal(totalSeconds(showSteps({ title: say('One game'), blocks: [], game, gameAt: 0 })), gameLength(game), 'a game by itself keeps its own length');
+  // Even a very fast custom game in a 20-minute block never breaches firestore.rules' clock.step <= 300 limit.
+  const fast = { ...game, ready: 5, rest: 1, parts: [{ label: say('Go'), seconds: 5, say: say('Sprint') }] };
+  const longPlan = showSteps({
+    title: say('Class'),
+    blocks: [
+      { title: say('Warm-up'), say: '', seconds: 900 }, { title: say('Concept'), say: '', seconds: 300 },
+      { title: say('Techniques'), say: '', seconds: 1800 }, { title: say('Game'), say: 'Win', after: 'Water', seconds: 1200 },
+      { title: say('Live'), say: '', seconds: 900 }, { title: say('Log'), say: '', seconds: 300 },
+    ],
+    game: fast, gameAt: 3, gameSeconds: 1200,
+  });
+  assert.ok(longPlan.length <= maxSteps, `capped at ${maxSteps} steps (got ${longPlan.length})`);
+  assert.equal(totalSeconds(longPlan), 5400, 'still fills the exact 90 minutes');
 });
 
 test('the clock counts down through the steps by itself, and stops at the end', () => {

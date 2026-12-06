@@ -1,6 +1,6 @@
 import { content } from './content.js';
 import { t, text } from './strings.js';
-import { findGame, planBlocks, gameBlock, lessonModule, gameId, chosenGame } from './plan.js';
+import { findGame, planBlocks, gameBlock, lessonModule, gameId, chosenGame, normalizeLessonItems } from './plan.js';
 import { clockGame, hasClock, lessonItems } from './game-clock.js';
 
 // What a TV session names ({ game: <id> } or { lesson: { mod, dur, items, game } }, firestore.rules), built into what
@@ -51,9 +51,10 @@ export function buildShow(named, coachGames = {}) {
 // The lesson builder's choices (settings.lesson) as a TV session names them.
 export function lessonShow(lesson, coachGames = {}) {
   const chosen = lesson || {};
+  const mod = lessonModule(chosen);
   return {
-    mod: lessonModule(chosen), dur: chosen.dur === '90' ? '90' : '60',
-    items: lessonItems(chosen.items),
+    mod, dur: chosen.dur === '90' ? '90' : '60',
+    items: lessonItems(normalizeLessonItems(content.modules[mod], chosen.items)),
     game: gameId(chosen.game) || chosenGame(chosen, coachGames)?.id || '',
   };
 }

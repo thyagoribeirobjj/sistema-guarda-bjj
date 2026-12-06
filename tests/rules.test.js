@@ -88,12 +88,23 @@ test('anyone can read the week, even signed out', async () => {
   assert.equal(await read('site/week', 'student'), 'allowed');
 });
 
-test('only an admin can change the week', async () => {
+test('only an admin can change the week, and public site docs never store coach emails', async () => {
   assert.equal(await write('site/week', week), 'denied');
   assert.equal(await write('site/week', week, 'student'), 'denied');
   assert.equal(await write('site/week', week, 'unverifiedAdmin'), 'denied');
   assert.equal(await write('site/week', week, 'admin'), 'allowed');
   assert.equal(await write('site/week', week, 'adminMixedCase'), 'allowed');
+  assert.equal(await write('site/week', { ...week, updatedBy: 'coach@example.com' }, 'admin'), 'denied');
+});
+
+test('site/config is readable and writable by admins only', async () => {
+  await write('site/config', { translatorUrl: 'https://example.test/exec' }, 'setup');
+  assert.equal(await read('site/config'), 'denied');
+  assert.equal(await read('site/config', 'student'), 'denied');
+  assert.equal(await read('site/config', 'unverifiedAdmin'), 'denied');
+  assert.equal(await read('site/config', 'admin'), 'allowed');
+  assert.equal(await write('site/config', { translatorUrl: 'https://example.test/exec' }, 'student'), 'denied');
+  assert.equal(await write('site/config', { translatorUrl: 'https://example.test/exec' }, 'admin'), 'allowed');
 });
 
 test('anyone can read past weeks; only an admin can change them', async () => {
@@ -146,13 +157,23 @@ test('settings must have the expected shape', async () => {
   assert.equal(await save({ ...settings('student@example.com'), theme: 'purple' }), 'denied');
   assert.equal(await save({ ...settings('student@example.com'), theme: 'gold' }), 'allowed');
   assert.equal(await save({ ...settings('student@example.com'), favorites: 'top-base' }), 'denied');
+  assert.equal(await save({ ...settings('student@example.com'), favorites: [123] }), 'denied');
+  assert.equal(await save({ ...settings('student@example.com'), favorites: ['x'.repeat(81)] }), 'denied');
+  assert.equal(await save({ ...settings('student@example.com'), favorites: ['a,b'] }), 'denied');
   assert.equal(await save({ ...settings('student@example.com'), progress: { 'top-base': 'done' } }), 'allowed');
   assert.equal(await save({ ...settings('student@example.com'), progress: 'done' }), 'denied');
-  const lesson = { mod: 'top', dur: '60', items: ['0-0', '1-0'], game: 'top:0' };
+  assert.equal(await save({ ...settings('student@example.com'), progress: { 'top-base': 'mastered' } }), 'denied');
+  assert.equal(await save({ ...settings('student@example.com'), progress: { 'top-base': { big: 'x' } } }), 'denied');
+  assert.equal(await save({ ...settings('student@example.com'), progress: { ['x'.repeat(81)]: 'done' } }), 'denied');
+  const lesson = { mod: 'top', dur: '60', items: ['top-base', '0-0'], game: 'top:0' };
   assert.equal(await save({ ...settings('student@example.com'), lesson }), 'allowed');
   assert.equal(await save({ ...settings('student@example.com'), lesson: 'top' }), 'denied');
   assert.equal(await save({ ...settings('student@example.com'), lesson: { ...lesson, other: 'x' } }), 'denied');
-  const longLesson = { ...lesson, items: Array.from({ length: 201 }, (_, i) => `0-${i}`) };
+  assert.equal(await save({ ...settings('student@example.com'), lesson: { ...lesson, dur: '45' } }), 'denied');
+  assert.equal(await save({ ...settings('student@example.com'), lesson: { ...lesson, mod: 'x'.repeat(41) } }), 'denied');
+  assert.equal(await save({ ...settings('student@example.com'), lesson: { ...lesson, items: ['x'.repeat(81)] } }), 'denied');
+  assert.equal(await save({ ...settings('student@example.com'), claims: { ['x'.repeat(81)]: 1 } }), 'denied');
+  const longLesson = { ...lesson, items: Array.from({ length: 201 }, (_, i) => `move-${i}`) };
   assert.equal(await save({ ...settings('student@example.com'), lesson: longLesson }), 'denied');
   const tooMany = Object.fromEntries(Array.from({ length: 1001 }, (_, i) => [`move-${i}`, 'done']));
   assert.equal(await save({ ...settings('student@example.com'), progress: tooMany }), 'denied');
@@ -322,6 +343,7 @@ test('notes: one short note changes per save, at most 500 notes, nothing else st
   assert.equal(await save({ b: 'Second', c: 'Third' }, 'b'), 'denied', 'says the wrong note');
   assert.equal(await save({ b: 'Second', c: 'x'.repeat(2001) }, 'c'), 'denied');
   assert.equal(await save({ b: 'Second', c: 42 }, 'c'), 'denied');
+  assert.equal(await save({ b: 'Second', ['x'.repeat(81)]: 'Long key' }, 'x'.repeat(81)), 'denied');
   assert.equal(await save({ b: 'Changed', c: 'Third' }, 'c'), 'denied', 'two notes in one save');
   assert.equal(await save('Second'), 'denied');
   assert.equal(await save({ b: 'Second' }, '', { shared: true }), 'denied');
@@ -350,6 +372,7 @@ test('a diagram must be a small image', async () => {
   assert.equal(await save({ image: image(950000) }), 'denied');
   assert.equal(await save({ image: 'https://example.com/picture.png' }), 'denied');
   assert.equal(await save({ image: 'data:text/html;base64,PHNjcmlwdD4=' }), 'denied');
+  assert.equal(await save({ image: image(100), updatedBy: 'coach@example.com' }), 'denied');
   assert.equal(await save({ image: image(100), note: 'extra field' }), 'denied');
 });
 

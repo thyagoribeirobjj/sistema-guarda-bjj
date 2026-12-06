@@ -274,13 +274,19 @@ await step('language, theme, favorite, progress, belt and a note are saved to th
   assert.equal(notes.changed, second);
 });
 
-await step('they come back after a reload', async () => {
+await step('they come back after a reload without an extra write to the database', async () => {
+  const writes = [];
+  const watch = (request) => { if (/documents:commit/.test(request.url()) && (request.postData() || '').includes(`/users/${uid.student}`)) writes.push(request.url()); };
+  student.on('request', watch);
   await student.reload();
   await student.locator(`#panel [data-favorite="${second}"]`).waitFor();
   await until(() => student.evaluate(() => document.documentElement.lang === 'pt-BR' && document.documentElement.dataset.theme === 'royal'), 'Portuguese, royal theme');
   assert.equal(await student.locator(`[data-favorite="${second}"]`).getAttribute('aria-pressed'), 'true');
   assert.equal(await student.locator(`[data-progress="${second}:done"]`).getAttribute('aria-pressed'), 'true');
   assert.equal(await student.locator('#noteBox').inputValue(), noteText);
+  await student.waitForTimeout(800);
+  student.off('request', watch);
+  assert.deepEqual(writes, [], 'an unchanged reload writes nothing to users/{uid}');
 });
 
 await step('a note changed on another device is shown, not typed over, when the box is in use while the notes load', async () => {
@@ -592,7 +598,7 @@ await step('the coach saves this week in one language; it is translated and the 
   assert.deepEqual(week.note, { pt: 'Chegue cedo', en: 'EN: Chegue cedo' });
   assert.deepEqual(week.techniques, [first]);
   assert.equal(week.from, 'pt');
-  assert.equal(week.updatedBy, people.coach.email);
+  assert.equal(week.updatedBy, undefined, 'no coach email in public site/week');
   assert.ok(translations.length > 0 && translations.every((asked) => asked.email === people.coach.email && asked.idToken), 'the translator was asked by the coach');
   const past = (await stored('site/weeks')).weeks;
   assert.deepEqual(past.map((one) => one.weekOf), [oldWeek.weekOf, pastWeek.weekOf], 'the old class is the newest past week');

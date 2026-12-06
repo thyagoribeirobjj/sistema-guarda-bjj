@@ -12,10 +12,11 @@ export async function loadMedia({ fresh = false } = {}) {
 }
 
 async function saveMediaField(id, field, value) {
-  const { db, fb, auth } = database();
+  const { db, fb } = database();
   const change = { [field]: value === null ? fb.deleteField() : value };
+  // Explicitly clear any legacy updatedBy email from the public site/media document.
   await fb.setDoc(fb.doc(db, 'site/media'),
-    { techniques: { [id]: change }, updatedBy: auth.currentUser.email, updatedAt: fb.serverTimestamp() },
+    { techniques: { [id]: change }, updatedBy: fb.deleteField(), updatedAt: fb.serverTimestamp() },
     { merge: true });
   forget('media');
 }
@@ -34,7 +35,7 @@ export async function loadDiagram(id) {
 }
 
 export async function saveDiagram(id, image) {
-  await write(`diagrams/${id}`, { image, updatedBy: database().auth.currentUser.email });
+  await write(`diagrams/${id}`, { image });
   await saveMediaField(id, 'diagram', true);
 }
 

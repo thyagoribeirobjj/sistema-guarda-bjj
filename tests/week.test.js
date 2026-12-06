@@ -99,4 +99,6 @@ test('two classes never share a date: next week starts after today and after thi
   assert.equal(dateProblem('week', '2026-12-01', { today, nextWeekOf: '2026-11-30' }), 'beforeNextWeek');
   assert.equal(dateProblem('week', '2026-11-29', { today, nextWeekOf: '2026-11-30' }), '');
   assert.equal(dateProblem('week', '2026-11-30', { today }), '', 'no next week prepared');
+  assert.equal(dateProblem('week', '', { today }), 'needWeekDate', 'this week needs a date');
+  assert.equal(dateProblem('next', '', { today }), 'startAfterToday', 'next week needs a date');
 });

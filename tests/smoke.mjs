@@ -131,7 +131,7 @@ let firstTab;
 let id = '';
 let name = '';
 
-await step('the page loads with its sidebar, in English for an English browser', async () => {
+await step('the page loads with its sidebar, in English for an English browser, without loading coach, kids or privacy code', async () => {
   page = await open('/', 'en-US');
   firstTab = page.locator('#sidebar .side-parts a').first();
   await firstTab.waitFor();
@@ -139,6 +139,10 @@ await step('the page loads with its sidebar, in English for an English browser',
   assert.equal(await page.locator('#appTitle').textContent(), 'Guard System');
   assert.ok(await page.locator('#sidebar .side-parts a').count() > 4, 'parts of the fight');
   assert.ok(!(await page.locator('#bottomBar').isVisible()), 'no bottom bar on a wide screen');
+  const loaded = await page.evaluate(() => performance.getEntriesByType('resource').map((entry) => entry.name.split('/').pop()));
+  for (const lazy of ['lesson.js', 'designer.js', 'tv.js', 'kids.js', 'privacy.js']) {
+    assert.ok(!loaded.includes(lazy), `ordinary adult visit does not load ${lazy}`);
+  }
 });
 
 await step('Curriculum home lists the parts and a card opens one', async () => {
@@ -735,8 +739,8 @@ await step('without Google Analytics switched on: no cookie bar, no "Cookies" in
   assert.deepEqual(await analyticsCookies(visit), []);
 });
 
-await step('a page opened for the television does not ask about cookies and counts nothing', async () => {
-  const tv = await openLate('/?tv#curriculum', 'en-US', undefined, withAnalytics);
+await step('a page opened for the television does not ask about cookies and counts nothing, even in a browser that accepted', async () => {
+  const tv = await openLate('/?tv#curriculum', 'en-US', undefined, { ...withAnalytics, kept: { 'sg-cookies': 'accepted' } });
   await tv.release();
   await online(tv);
   await tv.locator('main .part-card').first().waitFor();
@@ -1053,6 +1057,11 @@ await step('AI crawlers are asked to stay out; search engines may list the pages
     assert.equal(await tag('/'), 'noai, noimageai');
     assert.equal(await tag('/admin.html'), 'noindex, noai, noimageai');
     assert.equal(await tag('/data/content.json'), 'noindex, noai, noimageai');
+    const rootHeaders = (await get('/')).headers;
+    const jsHeaders = (await get('/js/app.js')).headers;
+    assert.match(rootHeaders.get('cache-control') || '', /must-revalidate/);
+    assert.match(jsHeaders.get('cache-control') || '', /must-revalidate/);
+    assert.match(rootHeaders.get('content-security-policy') || '', /script-src 'self'/);
   }
 });
 

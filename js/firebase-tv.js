@@ -11,9 +11,9 @@ export async function loadCoachGames({ fresh = false } = {}) {
 
 // One game per save, naming the game it changes; null deletes it.
 export async function saveCoachGame(id, game) {
-  const { db, fb, auth } = database();
+  const { db, fb } = database();
   await fb.setDoc(fb.doc(db, 'site/games'), {
-    games: { [id]: game || fb.deleteField() }, changed: id, updatedBy: auth.currentUser.email, updatedAt: fb.serverTimestamp(),
+    games: { [id]: game || fb.deleteField() }, changed: id, updatedBy: fb.deleteField(), updatedAt: fb.serverTimestamp(),
   }, { merge: true });
   forget('games');
 }
@@ -79,6 +79,9 @@ function liveDatabase() {
     const db = store.getFirestore(app);
     if (emulators) store.connectFirestoreEmulator(db, '127.0.0.1', emulators.firestore);
     return { db, fb: store };
+  }).catch((error) => {
+    live = null;
+    throw error;
   });
   return live;
 }
