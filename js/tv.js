@@ -8,15 +8,6 @@ const sheet = () => document.getElementById('tvSheet');
 const canCast = 'PresentationRequest' in window;
 const device = /iPhone|iPad|Macintosh/.test(navigator.userAgent) ? 'apple' : /Android/.test(navigator.userAgent) ? 'android' : 'computer';
 
-// The TV screen of the games on the TV (js/tv-screen.js): its own address, /?tv#screen.
-export function tvScreenAsked() {
-  return new URLSearchParams(location.search).has('tv') && location.hash === '#screen';
-}
-
-export function startTvMode() {
-  document.documentElement.classList.toggle('tv', new URLSearchParams(location.search).has('tv'));
-}
-
 const bigScreen = () => document.documentElement.classList.contains('tv');
 
 // One way to put the screen on the TV: its name and how, in a sentence or two.

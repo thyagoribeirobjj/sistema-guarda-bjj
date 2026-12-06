@@ -13,12 +13,12 @@ const coach = 'coach@example.com';
 const id = 'coach-ab12cd34';
 
 export function tvRuleTests({ test, assert, read, write, remove }) {
-  const saveGames = (games, changed, who = 'admin', email = coach) => write('site/games', { games, changed, updatedBy: email }, who);
+  const saveGames = (games, changed, who = 'admin') => write('site/games', { games, changed }, who);
 
   test('the coaches\' own games: anyone reads them, only an admin saves them', async () => {
     assert.equal(await read('site/games'), 'allowed');
-    assert.equal(await saveGames({ [id]: game }, id, 'student', 'student@example.com'), 'denied');
-    assert.equal(await saveGames({ [id]: game }, id, null, ''), 'denied');
+    assert.equal(await saveGames({ [id]: game }, id, 'student'), 'denied');
+    assert.equal(await saveGames({ [id]: game }, id, null), 'denied');
     assert.equal(await saveGames({ [id]: game }, id), 'allowed');
     assert.equal(await read('site/games'), 'allowed');
     assert.equal(await saveGames({}, id), 'allowed', 'a game can be deleted');
@@ -27,26 +27,25 @@ export function tvRuleTests({ test, assert, read, write, remove }) {
 
   test('a coach\'s game: one per save, in the clock\'s shape and limits', async () => {
     const other = 'coach-zz99yy88';
-    await write('site/games', { games: { [other]: game }, changed: other, updatedBy: coach }, 'setup');
+    await write('site/games', { games: { [other]: game }, changed: other }, 'setup');
     assert.equal(await saveGames({ [other]: game, [id]: game }, id), 'allowed');
     assert.equal(await saveGames({ [other]: { ...game, rounds: 2 }, [id]: { ...game, rounds: 3 } }, id), 'denied', 'two games changed in one save');
-    assert.equal(await saveGames({ [other]: game, [id]: game }, id, 'admin', 'someone@example.com'), 'denied', 'updatedBy is who saves');
-    assert.equal(await write('site/games', { games: { [other]: game, [id]: game }, changed: id }, 'admin'), 'denied', 'updatedBy is needed');
+    assert.equal(await write('site/games', { games: { [other]: game, [id]: game }, changed: id, updatedBy: coach }, 'admin'), 'denied', 'no coach email in public site/games');
     const bad = [
       { ...game, extra: 1 }, { ...game, rounds: 0 }, { ...game, rounds: 21 }, { ...game, rest: 601 }, { ...game, ready: 61 },
       { ...game, switch: 'yes' }, { ...game, parts: [] }, { ...game, parts: Array(7).fill(game.parts[0]) }, { ...game, parts: 'many' },
       { ...game, parts: [{ ...game.parts[0], seconds: 4 }] }, { ...game, parts: [{ ...game.parts[0], seconds: 1801 }] },
-      { ...game, parts: [game.parts[0], { label: say('x') }] }, { ...game, n: { pt: 'x'.repeat(81), en: 'x' } }, { ...game, n: { de: 'Spiel' } }, { ...game, n: { pt: 'Só português' } },
+      { ...game, parts: [game.parts[0], { label: say('x') }] }, { ...game, n: { pt: 'x'.repeat(81), en: 'x' } }, { ...game, n: { pt: ['a'], en: 'x' } }, { ...game, n: { de: 'Spiel' } }, { ...game, n: { pt: 'Só português' } },
       { ...game, parts: [{ ...game.parts[0], say: say('x'.repeat(301)) }] },
     ];
     for (const wrong of bad) assert.equal(await saveGames({ [other]: game, [id]: wrong }, id), 'denied', JSON.stringify(wrong).slice(0, 80));
     assert.equal(await saveGames({ [other]: game, 'top-base': game }, 'top-base'), 'denied', 'a coach\'s game id starts with coach-');
     const longest = { ...game, n: say('x'.repeat(80)), parts: Array(6).fill({ label: say('x'.repeat(60)), seconds: 1800, say: say('x'.repeat(300)) }) };
     const many = Object.fromEntries(Array.from({ length: 49 }, (_, i) => [`coach-many${String(i).padStart(4, '0')}`, game]));
-    await write('site/games', { games: many, changed: 'coach-many0000', updatedBy: coach }, 'setup');
+    await write('site/games', { games: many, changed: 'coach-many0000' }, 'setup');
     assert.equal(await saveGames({ ...many, [id]: longest }, id), 'allowed', 'the 50th game, with six parts at their longest');
     assert.equal(await saveGames({ ...many, [id]: longest, 'coach-toomany1': game }, 'coach-toomany1'), 'denied', 'a 51st game');
-    assert.equal(await write('site/games', { games: { [id]: game }, changed: id, updatedBy: coach }, 'admin'), 'denied', 'the generic site rule does not cover games');
+    assert.equal(await write('site/games', { games: { [id]: game }, changed: id }, 'admin'), 'denied', 'the generic site rule does not cover games');
   });
 
   test('a TV session: anyone can get one by its code; only a coach can list them', async () => {
@@ -71,17 +70,16 @@ export function tvRuleTests({ test, assert, read, write, remove }) {
     assert.equal(await remove('tv/K7P3N', 'admin'), 'allowed');
   });
 
-  test('a TV session\'s lesson names its techniques as the lesson builder does: "<stage>-<technique>", each once, at most 100', async () => {
+  test('a TV session\'s lesson names its techniques by stable id (or legacy "<stage>-<technique>"), each once, at most 100', async () => {
     const save = (items) => write('tv/K7P3N', session(coach, { show: { lesson: { mod: 'bottom', dur: '90', items, game: '' } } }), 'admin');
-    // Every technique of the largest part of the fight (9 stages, up to 16 techniques in one), and room to grow.
-    const every = Array.from({ length: 100 }, (_, i) => `${Math.floor(i / 16)}-${i % 16}`);
+    const every = Array.from({ length: 100 }, (_, i) => `bottom-move-${i}`);
     assert.equal(await save([]), 'allowed', 'none chosen');
-    assert.equal(await save(['0-0']), 'allowed');
-    assert.equal(await save(['0-0', '8-15', '1-2', '12-99']), 'allowed');
+    assert.equal(await save(['top-base']), 'allowed');
+    assert.equal(await save(['top-base', 'top-standing-pass', '0-0', '12-99']), 'allowed');
     assert.equal(await save(every), 'allowed', '100 techniques');
     const bad = [
-      [...every, '9-9'], ['0-0', '0-0'], [0], ['0-0', 1], [null], [{ key: '0-0' }], [''], ['0'], ['0-'], ['-0'], ['a-b'],
-      ['0-0-0'], ['100-0'], ['0-100'], [' 0-0'], ['0-0 '], ['0-0,1-1'], ['0-0', '1-1,2-2'], ['0_0'], ['x'.repeat(200)], 'many',
+      [...every, 'extra-move'], ['top-base', 'top-base'], [0], ['top-base', 1], [null], [{ key: 'top-base' }], [''],
+      ['TOP-BASE'], [' top-base'], ['top-base '], ['top-base,top-pass'], ['top-base', 'a,b'], ['top_base'], ['x'.repeat(81)], 'many',
     ];
     for (const items of bad) assert.equal(await save(items), 'denied', JSON.stringify(items).slice(0, 80));
   });

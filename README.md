@@ -35,8 +35,7 @@ translated automatically when you save, and you can correct it.
 it under "Admin · Vídeo". Videos never use this site's free storage. Diagrams are added the same way ("Adicionar
 imagem"); the image is shrunk before it's saved.
 
-**Adding an admin:** Firebase console → Firestore → `admins` → Add document. The document ID is their Google email
-in lowercase; add a text field `name`. Delete the document to remove them.
+**Adding or removing an admin:** the admin list (`admins/{email}`) is managed in the infrastructure repo (`sistema-guarda-infra`, `tofu/terraform.tfvars`) so changes don't drift; ask John to update it rather than editing it by hand in the Firebase console.
 
 ## How it fits together
 

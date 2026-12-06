@@ -27,6 +27,8 @@ let changes = 0;
 let audio = null;
 let sound = 'off'; // 'off' until a press allows it, 'on', or 'blocked'
 let wake = null;
+let coachGames = {};
+let lastMarkup = '';
 
 // A TV keeps its code, so a coach's phone that paired once finds it again next class.
 function tvCode() {
@@ -68,13 +70,21 @@ const position = () => advance(steps, session.clock, (performance.now() - arrive
 function drawWhole() {
   if (session?.show && show) {
     const now = position();
-    screen.innerHTML = gameScreen({ show, steps, position: now, sound });
-    fitList();
+    const markup = String(gameScreen({ show, steps, position: now, sound }));
+    if (markup !== lastMarkup) {
+      lastMarkup = markup;
+      screen.innerHTML = markup;
+      fitList();
+    }
     tickScreen(steps, now);
     drawnStep = `${now.step}:${now.running}`;
   } else {
     const waiting = !session ? '' : session.show ? 'missing' : 'paired';
-    screen.innerHTML = waitingScreen({ code, name: session?.name, waiting, sound });
+    const markup = String(waitingScreen({ code, name: session?.name, waiting, sound }));
+    if (markup !== lastMarkup) {
+      lastMarkup = markup;
+      screen.innerHTML = markup;
+    }
     drawnStep = null;
   }
 }
@@ -111,8 +121,10 @@ async function arrived(data) {
   setArrival(data);
   if (data?.language === 'pt' || data?.language === 'en') settings.language = data.language;
   document.documentElement.lang = settings.language === 'pt' ? 'pt-BR' : 'en';
-  let coachGames = {};
-  if (needsCoachGames(data?.show)) coachGames = await loadCoachGames({ fresh: true }).catch(() => ({}));
+  if (needsCoachGames(data?.show)) {
+    const loaded = await loadCoachGames({ fresh: true }).catch(() => null);
+    if (loaded) coachGames = loaded;
+  }
   if (change !== changes) return;
   session = data;
   show = buildShow(data?.show, coachGames);
@@ -183,7 +195,15 @@ export async function startTvScreen() {
   document.fonts?.addEventListener('loadingdone', refit);
   setInterval(tick, 200);
   screen.querySelector('[data-tv-sound]')?.focus();
-  await loadContent();
+  for (;;) {
+    try {
+      await loadContent();
+      break;
+    } catch (error) {
+      console.warn('The TV could not load the curriculum yet:', error.message);
+      await new Promise((done) => setTimeout(done, 10000));
+    }
+  }
   if (!(await startFirebase({ realtime: true }))) return;
   listen();
 }

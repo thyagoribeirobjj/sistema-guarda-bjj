@@ -32,3 +32,11 @@ export function readHash() {
   const technique = /^t-(.+)$/.exec(hash);
   return technique ? { technique: technique[1] } : { view: hash };
 }
+
+export function tvScreenAsked() {
+  return new URLSearchParams(location.search).has('tv') && location.hash === '#screen';
+}
+
+export function startTvMode() {
+  document.documentElement.classList.toggle('tv', new URLSearchParams(location.search).has('tv'));
+}

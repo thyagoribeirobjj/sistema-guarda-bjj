@@ -20,13 +20,13 @@ test('every technique and game has an id like "top-standing-pass"', () => {
   }
 });
 
-test('a lesson that picks every technique of a part of the fight can be shown on a TV (firestore.rules: "<stage>-<technique>", at most 100)', () => {
+test('a lesson that picks every technique of a part of the fight can be shown on a TV (stable ids, at most 100)', () => {
   for (const [key, module] of modules) {
-    const every = module.stages.flatMap((stage, si) => stage.items.map((_, ii) => `${si}-${ii}`));
+    const every = [...new Set(module.stages.flatMap((stage) => stage.items.map((item) => item.ref || item.id)))];
     assert.ok(every.length <= lessonItemsLimit, `${key}: ${every.length} techniques`);
     assert.deepEqual(lessonItems(every), every, key);
   }
-  assert.deepEqual(lessonItems(['0-1', '0-1', 2, '3-4,5-6', 'x', '12-3']), ['0-1', '12-3'], 'each once, and only what the rules accept');
+  assert.deepEqual(lessonItems(['top-base', 'top-base', '0-1', 2, 'a,b', 'UPPER', 'x'.repeat(81), '12-3']), ['top-base', '0-1', '12-3'], 'each once, and only what the rules accept');
 });
 
 test('ids are unique across both files', () => {

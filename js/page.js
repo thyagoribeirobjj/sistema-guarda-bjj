@@ -1,28 +1,40 @@
-import { findTechnique, isModule } from './content.js';
+import { findTechnique, isModule, kids } from './content.js';
 import { html } from './html.js';
 import { settings } from './settings.js';
-import { state, readHash } from './state.js';
+import { state, readHash, tvScreenAsked } from './state.js';
 import { t } from './strings.js';
 import { moduleView, curriculumView, weekView, treeView, methodView, searchView } from './views.js';
 import { accountButton, accountMenu } from './account.js';
 import { bottomBar, sidebar, partSwitcher, noteWeekSeen, coachPage } from './nav.js';
 import { openPanel, closePanel, panelOpen, sameControl } from './panel.js';
-import { lessonView, showCoachGames } from './lesson.js';
-import { coachGames, followCoachGames } from './coach-games.js';
-import { privacyView } from './privacy.js';
 import { cookieBar, countView } from './analytics.js';
-import { kidsView, kidsPage } from './kids.js';
-import { tvScreenAsked } from './tv.js';
+import { features, loadPrivacyFeature } from './features.js';
 import { deletionStoppedNote } from './delete-data.js';
 
 // The site's page (index.html): which page shows, drawing it (the header, the navigation, the page itself, the cookie
 // bar) and following the link in the address. js/app.js starts it.
 
 export const $ = (id) => document.getElementById(id);
-const pages = { curriculum: curriculumView, semana: weekView, meu: treeView, kids: kidsView, lesson: lessonView, method: methodView, privacy: privacyView };
+
+function lessonPage() {
+  return features.coach ? features.coach.lesson.lessonView() : html`<p class="intro">${t('loading')}</p>`;
+}
+
+function kidsPageView() {
+  return features.kids ? features.kids.kidsView() : html`<p class="intro">${t('loading')}</p>`;
+}
+
+function privacyPage() {
+  if (features.privacy) return features.privacy.privacyView();
+  loadPrivacyFeature().then(() => { if (state.view === 'privacy') render(); }).catch((error) => console.error(error));
+  return html`<p class="intro">${t('loading')}</p>`;
+}
+
+const pages = { curriculum: curriculumView, semana: weekView, meu: treeView, kids: kidsPageView, lesson: lessonPage, method: methodView, privacy: privacyPage };
+const kidsReady = () => settings.audience !== 'adult' && kids.loaded && Boolean(features.kids);
 
 export function isPage(view) {
-  if (view === 'kids') return kidsPage();
+  if (view === 'kids') return kidsReady();
   // The coach's pages are for admins. Until the admin answer arrives, a link to one waits for it (waitingForAdmin()).
   if (coachPage(view)) return state.admin || !state.adminKnown;
   return isModule(view) || (view in pages && (view !== 'semana' || state.week));
@@ -33,7 +45,7 @@ export function isPage(view) {
 // one they saw (Back to it too): a week arriving later waits in the navigation until they open it.
 let keptFirstPage = '';
 export function firstPage() {
-  if (settings.audience === 'kids' && kidsPage()) return 'kids';
+  if (settings.audience === 'kids' && kidsReady()) return 'kids';
   if (keptFirstPage && isPage(keptFirstPage)) return keptFirstPage;
   return state.week ? 'semana' : 'curriculum';
 }
@@ -127,11 +139,12 @@ export function renderCookieBar() {
 // The coaches' own games (site/games): read once the lesson builder opens (admins only), never on an ordinary visit.
 // They join the game lists where they are. An admin always gets them fresh from the database.
 function followLessonGames() {
-  if (state.view !== 'lesson' || state.search || !state.online || !state.admin) return;
+  if (state.view !== 'lesson' || state.search || !state.online || !state.admin || !features.coach) return;
+  const { coachGames, followCoachGames } = features.coach.coachGames;
   if (coachGames.loaded && coachGames.fresh) return;
   followCoachGames({ fresh: true }).then(() => {
     if (state.view !== 'lesson' || state.search) return;
-    showCoachGames();
+    features.coach.lesson.showCoachGames();
     adoptMain();
   });
 }

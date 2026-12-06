@@ -16,9 +16,11 @@ const statusLabels = { todo: 'statusTodo', waiting: 'statusWaiting', done: 'stat
 // costs nothing more. state.approvals stays null until the answers are known (the buttons wait for them).
 // again: read the answers again even when they are known (the page coming back into view).
 let approvalsReadAt = 0;
+let approvalsFailed = false;
 export async function followKids({ again = false } = {}) {
   if (settings.audience === 'adult') {
     state.approvals = null;
+    approvalsFailed = false;
     return;
   }
   try {
@@ -29,6 +31,7 @@ export async function followKids({ again = false } = {}) {
   const uid = state.account?.uid;
   if (!uid) {
     state.approvals = null;
+    approvalsFailed = false;
     return;
   }
   if (state.approvalsOf === uid && state.approvals && !again) return;
@@ -36,24 +39,28 @@ export async function followKids({ again = false } = {}) {
   approvalsReadAt = Date.now();
   try {
     const approvals = await loadApprovals(uid);
-    if (state.account?.uid === uid) state.approvals = approvals;
+    if (state.account?.uid === uid) {
+      state.approvals = approvals;
+      approvalsFailed = false;
+    }
   } catch (error) {
     console.error(error);
     state.approvalsOf = null;
+    if (state.account?.uid === uid) approvalsFailed = true;
   }
 }
 
 export const kidsPage = () => settings.audience !== 'adult' && kids.loaded;
 
-// A coach may have answered while the kid was away: coming back to the page reads the answers again, at most once
-// every 3 minutes, and draws the page only when they changed.
+// A coach may have answered while the kid was away: coming back to the page reads the answers again (at once if a
+// previous read failed, otherwise at most once every 3 minutes), and draws the page only when they changed.
 const answersFresh = 3 * 60 * 1000;
 export async function followKidsOnReturn(render) {
-  if (document.visibilityState !== 'visible' || !state.account || !state.approvals || settings.audience === 'adult') return;
-  if (Date.now() - approvalsReadAt < answersFresh) return;
+  if (document.visibilityState !== 'visible' || !state.account || settings.audience === 'adult') return;
+  if (!approvalsFailed && (!state.approvals || Date.now() - approvalsReadAt < answersFresh)) return;
   const before = JSON.stringify(state.approvals);
   await followKids({ again: true });
-  if (JSON.stringify(state.approvals) !== before) render();
+  if (JSON.stringify(state.approvals) !== before || !approvalsFailed) render();
 }
 
 function levelLine(xp) {
@@ -92,7 +99,9 @@ function worldCard(world, number, progress) {
 export function kidsView() {
   const progress = kidsProgress(kids, settings.claims, state.approvals || {}, { allOpen: state.admin });
   const signIn = state.online && !state.account ? html`<p class="note kids-sign-in">${t('kidsSignIn')} ${t('kidsOwnAccount')}</p>` : '';
-  return html`${intro(t('kids'), t('kidsLead'), levelLine(progress.xp))}${signIn}<div class="worlds">${kids.worlds.map((world, i) => worldCard(world, i + 1, progress))}</div>`;
+  const failed = state.account && !state.approvals && approvalsFailed
+    ? html`<p class="status" role="status">${t('approvalsFailed')} <button type="button" class="chipbtn" data-retry-approvals>${t('tryAgain')}</button></p>` : '';
+  return html`${intro(t('kids'), t('kidsLead'), levelLine(progress.xp))}${signIn}${failed}<div class="worlds">${kids.worlds.map((world, i) => worldCard(world, i + 1, progress))}</div>`;
 }
 
 // The buttons, for js/actions.js: each redraws and keeps the focus on the challenge's other button.
@@ -105,5 +114,6 @@ export function kidsActions(render) {
   return [
     ['[data-claim]', (el) => answer(el.dataset.claim, true)],
     ['[data-unclaim]', (el) => answer(el.dataset.unclaim, false)],
+    ['[data-retry-approvals]', () => followKids({ again: true }).then(render)],
   ];
 }

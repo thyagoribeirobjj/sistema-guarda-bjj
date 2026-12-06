@@ -424,6 +424,7 @@ export async function tvSteps({ visitor, step, until, stored, seed, touch, addre
     await builder.locator('#partSeconds0').fill('90');
     await builder.locator('[data-designer="save"]').click();
     await builder.locator('#designStatus', { hasText: 'Saved' }).waitFor();
+    assert.equal(await builder.locator('#designer .confirm').count(), 0, 'saving does not pop the replace confirmation');
     await tvShows(tv, '.tvs-title', 'Mount marathon, longer', 'the TV shows the game as saved, nobody sending it again');
     const onTv = seconds(await tvClock(tv));
     assert.ok(onTv > 45 && onTv < 90, `the part carries on, 90 s long now (${onTv} s left)`);

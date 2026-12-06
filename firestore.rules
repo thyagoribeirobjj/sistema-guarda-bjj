@@ -14,6 +14,20 @@ service cloud.firestore {
     function isOwner(uid) {
       return request.auth != null && request.auth.uid == uid;
     }
+    // Slug lists (favorites, lesson items): hyphenated ids (rejects coerced numbers/booleans from join()), O(1) exprs.
+    function validSlugList(values, maxSize) {
+      let joined = values.size() == 0 ? '' : values.join(',');
+      return values is list && values.size() <= maxSize
+        && (values.size() == 0 || (joined.matches('[a-z0-9]{1,20}-[a-z0-9-]{1,59}(,[a-z0-9]{1,20}-[a-z0-9-]{1,59})*')
+          && joined.split(',').size() == values.size()));
+    }
+    // Map keys (progress, claims): always strings in Firestore, validated in O(1) exprs.
+    function validKeyList(keys, maxSize) {
+      let joined = keys.size() == 0 ? '' : keys.join(',');
+      return keys.size() <= maxSize
+        && (keys.size() == 0 || (joined.matches('[a-z0-9-]{1,80}(,[a-z0-9-]{1,80})*')
+          && joined.split(',').size() == keys.size()));
+    }
     function validSettings() {
       let data = request.resource.data;
       return data.keys().hasOnly(['email', 'name', 'language', 'theme', 'audience', 'belt', 'seenWeek', 'favorites', 'progress', 'claims', 'lesson', 'updatedAt'])
@@ -22,14 +36,19 @@ service cloud.firestore {
         && (!('belt' in data) || data.belt in ['', 'white', 'blue', 'purple', 'brown', 'black', 'gray-white', 'gray', 'gray-black',
           'yellow-white', 'yellow', 'yellow-black', 'orange-white', 'orange', 'orange-black', 'green-white', 'green', 'green-black'])
         && (!('audience' in data) || data.audience in ['adult', 'kids', 'both'])
-        && (!('claims' in data) || (data.claims is map && data.claims.size() <= 100 && validClaims(data.claims)))
+        && (!('claims' in data) || (data.claims is map && validKeyList(data.claims.keys(), 100) && validClaims(data.claims)))
         && (!('seenWeek' in data) || (data.seenWeek is string && data.seenWeek.size() <= 100))
         && data.language in ['pt', 'en']
         && data.theme in ['', 'light', 'dark', 'orange', 'gold', 'royal', 'emerald']
-        && data.favorites is list && data.favorites.size() <= 500
-        && (!('progress' in data) || (data.progress is map && data.progress.size() <= 1000))
-        && (!('lesson' in data) || (data.lesson is map && data.lesson.keys().hasOnly(['mod', 'dur', 'items', 'game'])
-          && (!('items' in data.lesson) || (data.lesson.items is list && data.lesson.items.size() <= 200))))
+        && ((resource != null && data.favorites == resource.data.favorites) || validSlugList(data.favorites, 500))
+        && (!('progress' in data) || (resource != null && 'progress' in resource.data && data.progress == resource.data.progress)
+          || (data.progress is map && validKeyList(data.progress.keys(), 1000) && data.progress.values().toSet().hasOnly(['learning', 'done'])))
+        && (!('lesson' in data) || (resource != null && 'lesson' in resource.data && data.lesson == resource.data.lesson)
+          || (data.lesson is map && data.lesson.keys().hasOnly(['mod', 'dur', 'items', 'game'])
+            && (!('mod' in data.lesson) || (data.lesson.mod is string && data.lesson.mod.size() <= 40))
+            && (!('dur' in data.lesson) || data.lesson.dur in ['60', '90'])
+            && (!('items' in data.lesson) || validSlugList(data.lesson.items, 200))
+            && (!('game' in data.lesson) || (data.lesson.game is string && data.lesson.game.size() <= 80))))
         && data.updatedAt == request.time;
     }
     // A kid's claims ("I did it") are { <challenge id>: <when, in ms> }, each a whole number. The rules have no loops
@@ -38,21 +57,18 @@ service cloud.firestore {
     function validClaims(claims) {
       let before = resource != null && 'claims' in resource.data && resource.data.claims is map ? resource.data.claims.values() : [];
       let added = claims.values().removeAll(before);
-      return added.size() <= 50 && wholeNumbers(added.concat([
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]), added.size());
+      let z = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+      let padded = added.concat(z).concat(z).concat(z).concat(z).concat(z);
+      let n = added.size();
+      return n <= 50 && (n == 0 || (tenWhole(padded[0:10])
+        && (n <= 10 || (tenWhole(padded[10:20])
+        && (n <= 20 || (tenWhole(padded[20:30])
+        && (n <= 30 || (tenWhole(padded[30:40])
+        && (n <= 40 || tenWhole(padded[40:50]))))))))));
     }
-    // values has at least 50 entries; the first `count` are checked, five at a time.
-    function wholeNumbers(values, count) {
-      return count == 0 || (fiveWhole(values, 0) && (count <= 5 || (fiveWhole(values, 5)
-        && (count <= 10 || (fiveWhole(values, 10) && (count <= 15 || (fiveWhole(values, 15)
-        && (count <= 20 || (fiveWhole(values, 20) && (count <= 25 || (fiveWhole(values, 25)
-        && (count <= 30 || (fiveWhole(values, 30) && (count <= 35 || (fiveWhole(values, 35)
-        && (count <= 40 || (fiveWhole(values, 40)
-        && (count <= 45 || fiveWhole(values, 45)))))))))))))))))));
-    }
-    function fiveWhole(values, at) {
-      return values[at] is int && values[at + 1] is int && values[at + 2] is int && values[at + 3] is int && values[at + 4] is int;
+    function tenWhole(v) {
+      return v[0] is int && v[1] is int && v[2] is int && v[3] is int && v[4] is int
+        && v[5] is int && v[6] is int && v[7] is int && v[8] is int && v[9] is int;
     }
     // Notes are saved one technique at a time: each save names the note it changes (changed), and only that
     // note may differ from what was stored. A note is short text.
@@ -66,7 +82,7 @@ service cloud.firestore {
     function onlyNamedNoteChanged(data, before) {
       let changed = data.notes.diff(before).affectedKeys();
       return changed.size() == 0
-        || (data.changed is string && changed.hasOnly([data.changed])
+        || (data.changed is string && data.changed.matches('[a-z0-9-]{1,80}') && changed.hasOnly([data.changed])
           && (!(data.changed in data.notes) || (data.notes[data.changed] is string && data.notes[data.changed].size() <= 2000)));
     }
     // A coach answers one kids' challenge per save (changed): approved or sent back ("Try again"), naming the claim
@@ -76,7 +92,7 @@ service cloud.firestore {
       let changed = data.challenges.diff(resource == null ? {} : resource.data.challenges).affectedKeys();
       return data.keys().hasOnly(['challenges', 'changed', 'updatedBy', 'updatedAt'])
         && data.challenges is map && data.challenges.size() <= 100
-        && data.changed is string && changed.hasOnly([data.changed])
+        && data.changed is string && data.changed.matches('[a-z0-9-]{1,80}') && changed.hasOnly([data.changed])
         && (!(data.changed in data.challenges) || validAnswer(data.challenges[data.changed]))
         && data.updatedBy == request.auth.token.email
         && data.updatedAt == request.time;
@@ -90,7 +106,7 @@ service cloud.firestore {
     // A text in both languages, each at most `longest` characters. The rules may evaluate only 1,000 expressions per
     // save and a game has many texts, so each check is kept short (and a game has at most 6 parts).
     function validText(value, longest) {
-      return value.keys().hasOnly(['pt', 'en']) && value.pt.size() <= longest && value.en.size() <= longest;
+      return value.keys().hasOnly(['pt', 'en']) && (value.pt + '').size() <= longest && (value.en + '').size() <= longest;
     }
     function validPart(part) {
       return part.keys().hasOnly(['label', 'seconds', 'say'])
@@ -114,14 +130,14 @@ service cloud.firestore {
         && game.switch is bool;
     }
     // The coaches' own games: one game added, changed or deleted per save (changed), at most 50.
+    // No coach's email: site/games is readable by anyone.
     function validCoachGames() {
       let data = request.resource.data;
       let changed = data.games.diff(resource == null ? {} : resource.data.games).affectedKeys();
-      return data.keys().hasOnly(['games', 'changed', 'updatedBy', 'updatedAt'])
+      return data.keys().hasOnly(['games', 'changed', 'updatedAt'])
         && data.games is map && data.games.size() <= 50
         && data.changed is string && data.changed.matches('coach-[a-z0-9]{8}') && changed.hasOnly([data.changed])
         && (!(data.changed in data.games) || validGame(data.games[data.changed]))
-        && data.updatedBy == request.auth.token.email
         && data.updatedAt == request.time;
     }
     // What a TV shows, by name: a game (a curriculum game's id, or a coach's game in site/games), or a lesson plan
@@ -134,12 +150,10 @@ service cloud.firestore {
           && validLessonItems(show.lesson.items)
           && show.lesson.game is string && show.lesson.game.size() <= 80));
     }
-    // A lesson's techniques, as the lesson builder names them: '<stage>-<technique>' (both counted from 0), each once,
-    // at most 100 (lessonItemsLimit, js/game-clock.js). Checked as one joined text, a handful of expressions however many.
+    // A lesson's techniques: stable technique ids (or legacy '<stage>-<technique>'), each once, at most 100
+    // (lessonItemsLimit, js/game-clock.js).
     function validLessonItems(items) {
-      return items is list && items.size() <= 100 && items.toSet().size() == items.size()
-        && (items.size() == 0 || (items.join(',').matches('[0-9]{1,2}-[0-9]{1,2}(,[0-9]{1,2}-[0-9]{1,2})*')
-          && items.join(',').split(',').size() == items.size()));
+      return validSlugList(items, 100) && items.toSet().size() == items.size();
     }
     function validClock(clock) {
       return clock.keys().hasOnly(['running', 'step', 'left', 'added'])
@@ -162,11 +176,15 @@ service cloud.firestore {
     }
 
     // What the whole site shows: the week (site/week), past weeks (site/weeks), each move's video and
-    // diagram flag (site/media), the coaches' own games (site/games) and settings such as the translator's address
-    // (site/config). Everyone reads, admins write; the games only in their own shape.
+    // diagram flag (site/media) and the coaches' own games (site/games). Everyone reads these (no coach emails);
+    // site/config (the translator's address) is admins only.
     match /site/{document} {
-      allow read: if true;
-      allow write: if isAdmin() && document != 'games';
+      allow read: if document != 'config';
+      allow write: if isAdmin() && document != 'games' && document != 'config'
+        && !('updatedBy' in request.resource.data);
+    }
+    match /site/config {
+      allow read, write: if isAdmin();
     }
     match /site/games {
       allow create, update: if isAdmin() && validCoachGames();
@@ -184,12 +202,12 @@ service cloud.firestore {
       allow create, update: if isAdmin() && code.matches('[2-9A-HJKMNP-Z]{5}') && validSession();
     }
 
-    // One diagram per move, as a small image stored in the document. Everyone reads, admins write.
+    // One diagram per move, as a small image stored in the document. Everyone reads, admins write (no coach email).
     match /diagrams/{technique} {
       allow read: if true;
       allow delete: if isAdmin();
       allow create, update: if isAdmin()
-        && request.resource.data.keys().hasOnly(['image', 'updatedBy', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['image', 'updatedAt'])
         && request.resource.data.image is string
         && request.resource.data.image.size() < 900000
         && request.resource.data.image.matches('data:image/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+');

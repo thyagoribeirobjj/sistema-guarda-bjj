@@ -23,8 +23,10 @@ export function nextMonday(today) {
 // Past weeks are told apart by their date, so two classes must never share one: a prepared week starts after today
 // and after this week's date, and this week's date stays before the prepared week's start.
 // Returns '' when the date is fine, or the message key that says why not.
+const isoDate = /^\d{4}-\d{2}-\d{2}$/;
 export function dateProblem(which, weekOf, { today, thisWeekOf = '', nextWeekOf = '' }) {
-  if (which === 'next') return weekOf > today && weekOf > thisWeekOf ? '' : 'startAfterToday';
+  if (which === 'next') return isoDate.test(weekOf || '') && weekOf > today && weekOf > thisWeekOf ? '' : 'startAfterToday';
+  if (!isoDate.test(weekOf || '')) return 'needWeekDate';
   return nextWeekOf && !(weekOf < nextWeekOf) ? 'beforeNextWeek' : '';
 }
 

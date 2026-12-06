@@ -3,7 +3,7 @@ import { content } from './content.js';
 import { settings, changeSettings } from './settings.js';
 import { t, text } from './strings.js';
 import { intro } from './views.js';
-import { minutes, allGames, gameId, gameChoice, chosenGame as lessonGame, planBlocks as lessonBlocks, withClock } from './plan.js';
+import { minutes, allGames, gameId, gameChoice, chosenGame as lessonGame, planBlocks as lessonBlocks, withClock, normalizeLessonItems } from './plan.js';
 import { coachGames } from './coach-games.js';
 import { state } from './state.js';
 import { designerCard } from './designer.js';
@@ -57,16 +57,16 @@ export function lessonView() {
     if (!minutes[pick.dur]) pick.dur = '60';
   }
   if (!content.modules[pick.mod]) Object.assign(pick, { mod: content.order[0], items: [] });
-  if (firstVisit && !pick.items.length) pick.items = ['0-0', '0-1', '1-0'];
+  const module = content.modules[pick.mod];
+  pick.items = normalizeLessonItems(module, pick.items);
+  if (firstVisit && !pick.items.length) {
+    pick.items = normalizeLessonItems(module, ['0-0', '0-1', '1-0']);
+  }
   firstVisit = false;
   // A coach's game isn't known until site/games is read: the choice waits for it rather than being replaced.
   pick.game = gameId(pick.game);
   if (!pick.game.startsWith('coach-') || coachGames.loaded) pick.game = chosenGame()?.id || '';
-  const module = content.modules[pick.mod];
-  const picks = module.stages.map((stage, si) => html`<div class="grp">${text(stage.name)}</div>${stage.items.map((item, ii) => {
-    const key = `${si}-${ii}`;
-    return html`<label><input type="checkbox" value="${key}" ${pick.items.includes(key) ? 'checked' : ''}><i class="dot b"></i>${text(item.n)}</label>`;
-  })}`);
+  const picks = module.stages.map((stage) => html`<div class="grp">${text(stage.name)}</div>${stage.items.map((item) => html`<label><input type="checkbox" value="${item.id}" ${pick.items.includes(item.id) ? 'checked' : ''}><i class="dot b"></i>${text(item.n)}</label>`)}`);
   return html`${intro(t('lesson'), t('lessonIntro'), '', t('coach'))}
     <div class="builder"><div class="card">
       <div class="field"><label for="selMod">${t('partOfFight')}</label><select id="selMod">${content.order.map((key) => option(key, text(content.modules[key].title), pick.mod === key))}</select></div>

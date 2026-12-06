@@ -19,10 +19,14 @@ export const limits = { parts: 6, name: 80, line: 200, label: 60, say: 300, seco
 // The most techniques a lesson plan on the TV names (firestore.rules checks the same in a session): every technique
 // of the largest part of the fight is 65.
 export const lessonItemsLimit = 100;
+// The most steps a TV clock may hold (firestore.rules: clock.step <= 300), and room for a lesson's game block.
+export const maxSteps = 300;
+const blockMaxSteps = 290;
 
-// The lesson's techniques as a TV session holds them: '<stage>-<technique>', each once, at most lessonItemsLimit.
+// The lesson's techniques as a TV session holds them: stable technique ids (or legacy '<stage>-<technique>'),
+// each once, at most lessonItemsLimit.
 export function lessonItems(items) {
-  const keys = (Array.isArray(items) ? items : []).map(String).filter((key) => /^\d{1,2}-\d{1,2}$/.test(key));
+  const keys = (Array.isArray(items) ? items : []).filter((key) => typeof key === 'string' && /^[a-z0-9]{1,20}-[a-z0-9-]{1,59}$/.test(key));
   return [...new Set(keys)].slice(0, lessonItemsLimit);
 }
 
@@ -43,7 +47,9 @@ export function gameSteps(game) {
 // the round is cut where the block ends.
 export function blockSteps(game, seconds, after) {
   const round = totalSeconds(game.parts);
-  const rounds = Math.max(1, Math.floor((seconds - game.ready + game.rest) / (round + game.rest)));
+  const perRound = game.parts.length + (game.rest > 0 ? 1 : 0);
+  const maxRounds = Math.max(1, Math.floor((blockMaxSteps - (game.ready > 0 ? 1 : 0) + (game.rest > 0 ? 1 : 0)) / perRound));
+  const rounds = Math.min(maxRounds, Math.max(1, Math.floor((seconds - game.ready + game.rest) / (round + game.rest))));
   const steps = [];
   let used = 0;
   for (const step of gameSteps({ ...game, rounds })) {

@@ -86,8 +86,15 @@ await check('the security certificate has more than two weeks left', async () =>
 });
 
 await check('pages are sent with the safety headers', async () => {
+  const hosting = JSON.parse(readFileSync(new URL('../firebase.json', import.meta.url), 'utf8')).hosting;
+  const wantCsp = hosting.headers[0].headers.find((h) => h.key === 'Content-Security-Policy').value;
   const headers = (await fetch(`${site}/`)).headers;
-  return expected(`${headers.get('x-content-type-options')} | ${headers.get('content-security-policy')}`, "nosniff | frame-ancestors 'none'");
+  const jsCache = (await fetch(`${site}/js/app.js`)).headers.get('cache-control') || '';
+  const rootCache = headers.get('cache-control') || '';
+  if (!rootCache.includes('must-revalidate') || !jsCache.includes('must-revalidate')) {
+    return `expected must-revalidate cache headers, got /="${rootCache}" /js/app.js="${jsCache}"`;
+  }
+  return expected(`${headers.get('x-content-type-options')} | ${headers.get('content-security-policy')}`, `nosniff | ${wantCsp}`);
 });
 
 // ---- signed out, people can read the week and nothing private ----
@@ -102,11 +109,7 @@ await check('signed out: the week can be read', async () => {
 await check('signed out: the admin list is refused', async () => expected(await status(`${documents}/admins/someone%40example.com?key=${apiKey}`), 403));
 await check('signed out: people\'s settings are refused', async () => expected(await status(`${documents}/users/someone?key=${apiKey}`), 403));
 
-await check('the translator refuses anyone who is not a signed-in admin', async () => {
-  const config = await (await fetch(`${documents}/site/config?key=${apiKey}`)).json();
-  const answer = await fetch(config.fields.translatorUrl.stringValue, { method: 'POST', body: JSON.stringify({ texts: ['Olá'], from: 'pt', to: 'en' }) });
-  return expected(await answer.text(), '{"error":"Not allowed"}');
-});
+await check('signed out: site/config (translator address) is refused', async () => expected(await status(`${documents}/site/config?key=${apiKey}`), 403));
 
 // ---- GitHub and DNS ----
 

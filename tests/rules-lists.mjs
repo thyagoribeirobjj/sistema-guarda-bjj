@@ -49,7 +49,7 @@ export function listRuleTests({ test, assert, write }) {
 
   test('a game at the limits of js/game-clock.js saves; one past any limit does not, there or in the rules', async () => {
     const id = 'coach-ab12cd34';
-    const save = (game) => write('site/games', { games: { [id]: game }, changed: id, updatedBy: coach }, 'admin');
+    const save = (game) => write('site/games', { games: { [id]: game }, changed: id }, 'admin');
     for (const top of [false, true]) {
       assert.deepEqual(gameProblems(gameAt(top)), [], `the game at its ${top ? 'highest' : 'lowest'}`);
       assert.equal(await save(gameAt(top)), 'allowed', `the game at its ${top ? 'highest' : 'lowest'}`);
