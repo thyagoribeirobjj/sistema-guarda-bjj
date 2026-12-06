@@ -6,7 +6,7 @@ import { t, text } from './strings.js';
 import { heart, techniqueChip, progressMarks, beltName, minBeltOf } from './views.js';
 import { noteOf, noteLength, readNotes, notesLoading, notesEpoch } from './notes.js';
 import { videoPreview } from './media.js';
-import { loadDiagram } from './firebase-media.js';
+import { showDiagram, forgetDiagram as clearDiagram } from './diagram.js';
 import { countTechnique } from './analytics.js';
 
 // The technique, big; below it, the branches to where you can go next.
@@ -22,7 +22,6 @@ const groupMeta = {
   train: { icon: '🔁', label: 'groupTrain', hint: 'groupTrainHint' },
 };
 let whereGroup = '';
-const diagrams = new Map();
 // What the sheet was last drawn from, so drawing the same technique again can tell whether anything changed.
 let drawnMarkup = '';
 // The note box shows noteOf() as it was when it was filled. Typing here keeps the two the same; anything else that
@@ -43,22 +42,8 @@ function mediaControls(id, media) {
     <p class="status" id="mediaStatus" role="status" tabindex="-1"></p></section>`;
 }
 
-// Read once per visit, and only once the database is there: a read that failed, or came too early, is tried again
-// the next time the technique is drawn (start() draws it again once the site is online).
-async function showDiagram(id) {
-  if (!state.online || !document.getElementById('panelDiagram')) return;
-  if (!diagrams.has(id)) {
-    const reading = loadDiagram(id);
-    diagrams.set(id, reading);
-    reading.catch(() => { if (diagrams.get(id) === reading) diagrams.delete(id); });
-  }
-  const image = await diagrams.get(id).catch(() => null);
-  const slot = document.getElementById('panelDiagram');
-  if (image && slot && !slot.firstChild && state.panel.current === id) slot.innerHTML = html`<img src="${image}" alt="${t('diagram')}">`;
-}
-
 export function forgetDiagram(id) {
-  diagrams.delete(id);
+  clearDiagram(id);
   drawnMarkup = '';
 }
 
@@ -282,6 +267,7 @@ let swipeStart = null;
 // The sheet can redraw under the finger (a diagram arrives, say). A touch keeps reporting to the element it began on,
 // even once that element has left the page, so the end of the swipe is listened for there, not on the sheet.
 panel().addEventListener('touchstart', (event) => {
+  if (event.target.closest?.('.step-stage')) { swipeStart = null; return; }
   swipeStart = event.touches.length === 1 && !typing(event.target) ? event.touches[0] : null;
   if (swipeStart) event.target.addEventListener('touchend', swipeEnd, { once: true, passive: true });
 }, { passive: true });

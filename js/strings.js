@@ -27,7 +27,6 @@ export const strings = {
   noPastWeeks: { pt: 'Ainda não há semanas anteriores.', en: 'No past weeks yet.' },
   weekLead: { pt: 'O que treinamos nesta semana. Perdeu a aula? Comece por aqui.', en: 'What we are training this week. Missed class? Start here.' },
   tapHint: { pt: 'Toque numa técnica para ver detalhes.', en: 'Tap a technique for details.' },
-
   mine: { pt: 'Seu sistema', en: 'Your system' },
   bookTag: { pt: 'Do livro Gracie Jiu-Jitsu', en: 'From the Gracie Jiu-Jitsu book' },
   bookReference: { pt: 'Referência: Helio Gracie, livro Gracie Jiu-Jitsu.', en: 'Reference: Helio Gracie, Gracie Jiu-Jitsu (book).' },
@@ -64,14 +63,12 @@ export const strings = {
   techniques: { pt: 'técnicas', en: 'techniques' },
   technique: { pt: 'técnica', en: 'technique' },
   inTheName: { pt: 'No nome', en: 'In the name' },
-
   search: { pt: 'Buscar técnica', en: 'Search techniques' },
   searchResults: { pt: 'Busca', en: 'Search' },
   found: { pt: 'encontradas', en: 'found' },
   foundOne: { pt: 'encontrada', en: 'found' },
   nothingFound: { pt: 'Nenhuma técnica com esse nome.', en: 'No technique matches that.' },
   nothingFoundHint: { pt: 'Tente outra palavra, em português ou inglês.', en: 'Try another word, in Portuguese or English.' },
-
   previous: { pt: 'Técnica anterior', en: 'Previous technique' },
   nextTechnique: { pt: 'Próxima técnica', en: 'Next technique' },
   myNotes: { pt: 'Minhas anotações', en: 'My notes' },
@@ -80,7 +77,6 @@ export const strings = {
   notesOnDevice: { pt: 'Só você vê suas anotações. Elas ficam neste aparelho até você entrar com Google.', en: 'Only you see your notes. They stay on this device until you sign in with Google.' },
   noteNotSaved: { pt: 'Não foi possível salvar a anotação na sua conta.', en: "Couldn't save the note to your account." },
   newClass: { pt: 'Aula nova', en: 'New class' },
-
   myBelt: { pt: 'Minha faixa', en: 'My belt' },
   minBelt: { pt: 'Faixa mínima', en: 'Minimum belt' },
   noMinBelt: { pt: 'Nenhuma: para todos', en: 'None: for everyone' },
@@ -189,6 +185,13 @@ export const strings = {
   diagram: { pt: 'Diagrama', en: 'Diagram' },
   addDiagram: { pt: 'Adicionar imagem', en: 'Add image' },
   replaceDiagram: { pt: 'Trocar imagem', en: 'Replace image' },
+  prevStep: { pt: 'Passo anterior', en: 'Previous step' },
+  nextStep: { pt: 'Próximo passo', en: 'Next step' },
+  allSteps: { pt: 'Ver todos', en: 'All steps' },
+  oneByOne: { pt: 'Um por vez', en: 'One by one' },
+  zoomDiagram: { pt: 'Ampliar imagem', en: 'Zoom image' },
+  giLegend: { pt: 'Gi azul = você · Gi branco = parceiro', en: 'Blue gi = you · White gi = partner' },
+  stepNumber: { pt: 'Passo', en: 'Step' },
 
   writingIn: { pt: 'Estou escrevendo em', en: "I'm writing in" },
   translation: { pt: 'Tradução', en: 'Translation' },

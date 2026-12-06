@@ -31,11 +31,20 @@ export function saveMinBelt(id, belt) {
 }
 
 export async function loadDiagram(id) {
-  return (await read(`diagrams/${id}`))?.image || null;
+  const doc = await read(`diagrams/${id}`);
+  if (!doc) return null;
+  if (Array.isArray(doc.steps) && doc.steps.length) return { steps: doc.steps };
+  if (doc.image) return { image: doc.image };
+  return null;
 }
 
 export async function saveDiagram(id, image) {
   await write(`diagrams/${id}`, { image });
+  await saveMediaField(id, 'diagram', true);
+}
+
+export async function saveDiagramSteps(id, steps) {
+  await write(`diagrams/${id}`, { steps });
   await saveMediaField(id, 'diagram', true);
 }
 

@@ -6,6 +6,7 @@ import { state } from './state.js';
 import { t, text } from './strings.js';
 import { toggleParts, openMenu, closeMenus } from './nav.js';
 import { openPanel, redrawPanel, panelBack, closePanel, forgetDiagram, stepPanel, techniquesIn, pickWhereGroup } from './panel.js';
+import { stepDiagram, goDiagramStep, toggleDiagramMode, openDiagramZoom, closeDiagramZoom } from './diagram.js';
 import { sendWaiting } from './notes.js';
 import { youtubeId, videoPlayer } from './media.js';
 import { closeDeletionNote, signOutOnPurpose } from './delete-data.js';
@@ -133,6 +134,11 @@ export const clickActions = [
   ['[data-tv-send]', () => features.coach?.tv.sendTvLink()],
   ['[data-tv-big]', (el) => features.coach?.tv.toggleBigScreen(el)],
   ['[data-step]', (el) => stepPanel(Number(el.dataset.step))],
+  ['[data-diagram-step]', (el) => stepDiagram(Number(el.dataset.diagramStep))],
+  ['[data-diagram-go]', (el) => goDiagramStep(Number(el.dataset.diagramGo))],
+  ['[data-diagram-mode]', () => toggleDiagramMode()],
+  ['[data-diagram-zoom]', (el) => openDiagramZoom(Number(el.dataset.diagramZoom))],
+  ['[data-diagram-zoom-close]', () => closeDiagramZoom()],
   ['[data-where-group]', (el) => pickWhereGroup(el.dataset.whereGroup)],
   // A technique opened from the page moves, with next and previous, through the others there (or in its week).
   ['[data-technique]', (el) => openPanel(el.dataset.technique, el.closest('#panel') ? {} : { list: techniquesIn(el.closest('[data-list]') || $('main')) })],

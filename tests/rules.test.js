@@ -376,5 +376,24 @@ test('a diagram must be a small image', async () => {
   assert.equal(await save({ image: image(100), note: 'extra field' }), 'denied');
 });
 
+test('a step-by-step diagram holds 1 to 8 small step images with optional PT/EN captions', async () => {
+  const save = (data, who = 'admin') => write('diagrams/bottom-triangle', data, who);
+  const step = (size = 100) => ({ image: image(size), pt: 'Passo em português', en: 'Step in English' });
+  assert.equal(await save({ steps: [step()] }, 'student'), 'denied');
+  assert.equal(await save({ steps: [step()] }, null), 'denied');
+  assert.equal(await save({ steps: [step()] }), 'allowed');
+  assert.equal(await save({ steps: Array.from({ length: 8 }, () => step(50000)) }), 'allowed');
+  assert.equal(await save({ steps: [{ image: image(100) }] }), 'allowed');
+  assert.equal(await save({ steps: [] }), 'denied');
+  assert.equal(await save({ steps: Array.from({ length: 9 }, () => step()) }), 'denied');
+  assert.equal(await save({ image: image(100), steps: [step()] }), 'denied');
+  assert.equal(await save({ steps: [step(260000)] }), 'denied');
+  assert.equal(await save({ steps: [{ image: 'data:text/html;base64,PHNjcmlwdD4=' }] }), 'denied');
+  assert.equal(await save({ steps: [{ image: image(100), en: 'x'.repeat(301) }] }), 'denied');
+  assert.equal(await save({ steps: [{ image: image(100), en: 42 }] }), 'denied');
+  assert.equal(await save({ steps: [{ image: image(100), extra: 'nope' }] }), 'denied');
+  assert.equal(await save({ steps: [step()], updatedBy: 'coach@example.com' }), 'denied');
+});
+
 tvRuleTests({ test, assert, read, write, remove });
 listRuleTests({ test, assert, write });

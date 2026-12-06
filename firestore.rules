@@ -202,15 +202,37 @@ service cloud.firestore {
       allow create, update: if isAdmin() && code.matches('[2-9A-HJKMNP-Z]{5}') && validSession();
     }
 
-    // One diagram per move, as a small image stored in the document. Everyone reads, admins write (no coach email).
+    // One diagram per move, stored either as a single shrunk image or as a step-by-step sequence (1 to 8 frames,
+    // each with an image and optional PT/EN caption). Everyone reads, admins write (no coach email).
+    function validDiagramImage(value, maxSize) {
+      return value is string && value.size() < maxSize
+        && value.matches('data:image/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+');
+    }
+    function validDiagramStep(step) {
+      return step is map && step.keys().hasOnly(['image', 'pt', 'en'])
+        && validDiagramImage(step.image, 250000)
+        && (!('pt' in step) || (step.pt is string && step.pt.size() <= 300))
+        && (!('en' in step) || (step.en is string && step.en.size() <= 300));
+    }
+    function validDiagramSteps(steps) {
+      return steps is list && steps.size() >= 1 && steps.size() <= 8
+        && validDiagramStep(steps[0])
+        && (steps.size() < 2 || validDiagramStep(steps[1]))
+        && (steps.size() < 3 || validDiagramStep(steps[2]))
+        && (steps.size() < 4 || validDiagramStep(steps[3]))
+        && (steps.size() < 5 || validDiagramStep(steps[4]))
+        && (steps.size() < 6 || validDiagramStep(steps[5]))
+        && (steps.size() < 7 || validDiagramStep(steps[6]))
+        && (steps.size() < 8 || validDiagramStep(steps[7]));
+    }
     match /diagrams/{technique} {
       allow read: if true;
       allow delete: if isAdmin();
       allow create, update: if isAdmin()
-        && request.resource.data.keys().hasOnly(['image', 'updatedAt'])
-        && request.resource.data.image is string
-        && request.resource.data.image.size() < 900000
-        && request.resource.data.image.matches('data:image/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+');
+        && request.resource.data.keys().hasOnly(['image', 'steps', 'updatedAt'])
+        && (('image' in request.resource.data) != ('steps' in request.resource.data))
+        && (!('image' in request.resource.data) || validDiagramImage(request.resource.data.image, 900000))
+        && (!('steps' in request.resource.data) || validDiagramSteps(request.resource.data.steps));
     }
 
     // One document per admin, named by their email. Added by hand in the Firebase console.
