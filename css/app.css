@@ -1,5 +1,5 @@
 /* Components: each part of the fight is a vertical spine of stages with technique chips; a technique opens in a
-   side panel (a bottom sheet on phones). The site's navigation and page layout are in nav.css; the admin page's
+   large centered modal on tablet and desktop (a bottom sheet on phones). The site's navigation and page layout are in nav.css; the admin page's
    small tab strip is here. Colors come from theme.css. */
 *{box-sizing:border-box}
 /* keeps the page from shifting sideways when a technique opens and the scrollbar goes away */
@@ -235,7 +235,7 @@ a.primary{text-decoration:none;display:inline-block}
 .diagram-zoom::backdrop{background:var(--scrim)}
 .zoom-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
 .zoom-top .close{position:static}
-.zoom-body img{display:block;width:100%;height:auto;max-height:70dvh;object-fit:contain;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.zoom-body img{display:block;width:auto;max-width:100%;height:auto;max-height:70dvh;margin:0 auto;object-fit:contain;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
 .zoom-caption{text-align:center;margin-top:10px}
 @media (pointer:coarse){.step-thumb{flex-basis:84px;min-height:44px}.step-toggle{min-height:44px}}
 .vtag{color:var(--accent);font-size:11px}
@@ -244,6 +244,34 @@ a.primary{text-decoration:none;display:inline-block}
 .media-admin{margin-top:22px;padding-top:6px;border-top:1px dashed var(--line)}
 .media-admin .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .media-admin input[type=url]{flex:1;min-width:180px;font:500 14px var(--body);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+/* tablet and desktop: spacious centered technique modal with larger step diagrams */
+@media (min-width:641px){
+  .panel{left:0;right:0;top:max(16px,env(safe-area-inset-top,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));margin:0 auto;
+    width:min(760px,calc(100% - 32px));padding:22px 28px 32px;border:1px solid var(--line);border-radius:16px}
+  .panel-top{top:-22px;z-index:2;margin-top:-12px;padding:12px 0 6px}
+  .panel .from{margin-bottom:10px}
+  .panel>p,.panel .steplist,.panel .notebox{max-width:74ch}
+  .panel .media-admin{max-width:680px}
+  .video{max-width:860px}
+  .step-diagram{--step-h:clamp(330px,calc(100dvh - 455px),660px);padding:14px 16px}
+  .step-stage .step-frame{max-width:calc(var(--step-h) * 4 / 3);margin:0 auto}
+  .step-stage .step-frame img,.single-frame img{max-height:var(--step-h);object-fit:contain}
+  .single-frame{--step-h:clamp(330px,calc(100dvh - 420px),660px);max-width:880px;margin:12px auto 6px}
+  .step-stage + .step-caption{max-width:68ch;margin:10px auto 0;text-align:center;font-size:15.5px}
+  .step-thumbs{justify-content:center;gap:8px;padding-top:6px}
+  .step-thumb{flex-basis:92px}
+}
+@media (min-width:720px){
+  .step-all{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+}
+@media (min-width:900px){
+  .panel{top:20px;bottom:20px;width:min(1240px,calc(100% - 64px));padding:24px 36px 36px}
+  .panel-top{top:-24px;margin-top:-14px;padding:14px 0 6px}
+  .panel h3{font-size:38px;margin-top:4px}
+  .panel .from{font-size:14px}
+  .diagram-zoom{width:min(1240px,calc(100vw - 32px))}
+  .zoom-body img{max-height:78dvh}
+}
 /* search box: beside the title on wide screens, its own row on phones */
 .search{flex:1 1 200px;max-width:320px;min-width:0;min-height:34px;font:500 14px var(--body);padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink)}
 .search::placeholder{color:var(--muted)}

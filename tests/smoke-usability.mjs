@@ -64,7 +64,7 @@ export async function usabilitySteps({ open, step }) {
       }), `${control} is not covered`);
     }
     await visit.locator('#panel [data-step="1"]').tap();
-    assert.match(await visit.locator('#panel .step-count').textContent(), /^3 \//, 'and they work there');
+    assert.match(await visit.locator('#panel .panel-steps .step-count').textContent(), /^3 \//, 'and they work there');
     await visit.context().close();
   });
 

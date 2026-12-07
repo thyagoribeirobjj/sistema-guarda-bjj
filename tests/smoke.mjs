@@ -411,7 +411,7 @@ await step('next and previous move through the part; Back still closes the techn
   assert.equal(await showing(), list[2]);
   await visit.keyboard.press('ArrowLeft');
   assert.equal(await showing(), list[1]);
-  assert.equal((await visit.locator('#panel .step-count').textContent()).trim(), `2 / ${list.length}`);
+  assert.equal((await visit.locator('#panel .panel-steps .step-count').textContent()).trim(), `2 / ${list.length}`);
   await visit.goBack();
   await visit.locator('#panel').waitFor({ state: 'hidden' });
   assert.equal(visit.url(), part);
@@ -434,7 +434,7 @@ await step('on a phone: swiping an open technique moves to the next one and back
     await touchscreen.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await phone.waitForTimeout(400);
   };
-  const position = async () => (await phone.locator('#panel .step-count').textContent()).trim().split(' ')[0];
+  const position = async () => (await phone.locator('#panel .panel-steps .step-count').textContent()).trim().split(' ')[0];
   await swipe(330, 80);
   assert.notEqual(await phone.locator('#panel [data-favorite]').getAttribute('data-favorite'), first);
   assert.equal(await position(), '2');
