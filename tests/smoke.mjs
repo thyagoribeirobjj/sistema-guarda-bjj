@@ -1004,7 +1004,7 @@ await step('the admin page counts nothing, even in a browser that accepted', asy
 });
 
 await usabilitySteps({ open, step });
-await kidsSteps({ open, openLate, step, hits, analyticsCookies, online, withAnalytics });
+await kidsSteps({ open, openLate, step, hits, analyticsCookies, online, withAnalytics, published });
 await tvSteps({ open, step, routeAnalytics, measurementId });
 
 await step('the privacy page opens from the sidebar and the account menu, and says coaches see progress, not notes', async () => {

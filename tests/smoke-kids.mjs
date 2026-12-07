@@ -1,13 +1,13 @@
 // The kids' class in tests/smoke.mjs, signed out: "I train in", the Kids page, the navigation it hides, the kids' belts,
 // a challenge opening its technique (with no notes, marks or TV for the kids class), a shared #kids link, Google Analytics staying off, and an adult's visit costing nothing more.
-// tools: what smoke.mjs uses itself (open, openLate, step, hits, analyticsCookies, online, withAnalytics).
+// tools: what smoke.mjs uses itself (open, openLate, step, hits, analyticsCookies, online, withAnalytics, published).
 import assert from 'node:assert/strict';
 import { until } from './browser.mjs';
 
 const kidsSettings = JSON.stringify({ language: 'en', audience: 'kids' });
 const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 
-export async function kidsSteps({ open, openLate, step, hits, analyticsCookies, online, withAnalytics }) {
+export async function kidsSteps({ open, openLate, step, hits, analyticsCookies, online, withAnalytics, published }) {
   await step('"Kids class" shows the worlds and hides the adult curriculum; a challenge opens its technique; "Adult class" brings it back', async () => {
     const visit = await open('/#curriculum', 'en-US');
     const kidsFile = [];
@@ -77,6 +77,8 @@ export async function kidsSteps({ open, openLate, step, hits, analyticsCookies, 
   await step('on a phone with "Kids class": the bottom bar has Kids, My tree and Search, and nothing runs sideways', async () => {
     const visit = await open('/', 'en-US', phone, (context) => context.addInitScript((kept) => localStorage.setItem('sg-settings', kept), kidsSettings));
     await visit.locator('main .world').first().waitFor();
+    // On the published site, the sign-in note inserts above the worlds once Firebase connects, shifting the chips down.
+    if (published) await visit.locator('main .kids-sign-in').waitFor();
     assert.equal(new URL(visit.url()).hash, '', 'the Kids page is the first page');
     assert.deepEqual((await visit.locator('#bottomBar .nav-label').allInnerTexts()).map((label) => label.trim()), ['Kids', 'My tree', 'Search']);
     assert.ok(await visit.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'nothing sideways');
