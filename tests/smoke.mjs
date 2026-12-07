@@ -1,6 +1,6 @@
 // Opens the site in a real browser and uses it the way a visitor would: the sidebar and its fold, Curriculum home, a technique,
 // search, progress, the tree, sharing, no coach's tools signed out (#lesson and #method go to the first page), past weeks and theme,
-// previous / next and swiping in a technique (tests/smoke-usability.mjs: what a technique's sheet and search show), notes, the "new" dot on This week, the belt filter, the cookie bar and
+// previous / next and swiping in a technique (tests/smoke-usability.mjs: what a technique's sheet and search show), step-by-step diagrams (stepping, PT/EN captions, all-steps toggle, zoom, and hiding per move or site-wide), notes, the "new" dot on This week, the belt filter, the cookie bar and
 // Google Analytics (answered here, never the real one), the kids' class (tests/smoke-kids.mjs), the TV screen of the games on the TV (tests/smoke-tv.mjs), the privacy page and "Clear this browser", a prepared next week taking over on its date, the site's data arriving late while someone types, uses a menu, has the focus somewhere or has started on the first page,
 // the back button, the phone's bottom bar and part switcher, both languages, the admin page, robots.txt and the "noai"
 // tags; on the published site also the X-Robots-Tag headers, and that the tests' ?emulators= address does nothing
@@ -640,6 +640,77 @@ await step('a technique opened before the site is online shows its diagram once 
   await visit.waitForFunction((hash) => location.hash !== hash, `#t-${technique}`);
   await visit.waitForTimeout(300);
   assert.deepEqual(visit.reads.filter((name) => name.startsWith('diagrams/')), [`diagrams/${technique}`], 'the diagram is read once, and no other');
+});
+
+await step('a step-by-step diagram steps through frames, switches PT/EN, toggles all steps, and zooms', async () => {
+  const technique = 'bottom-triangle';
+  const techniques = { [technique]: { diagram: true } };
+  const img = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==';
+  const steps = [
+    { image: img, pt: 'Primeiro passo PT', en: 'First step EN' },
+    { image: img, pt: 'Segundo passo PT', en: 'Second step EN' },
+    { image: img, pt: 'Terceiro passo PT', en: 'Third step EN' },
+  ];
+  const visit = await openLate(`/#t-${technique}`, 'en-US', {}, {
+    stored: { 'site/media': firestoreFields({ techniques }), [`diagrams/${technique}`]: firestoreFields({ steps }) },
+    kept: { 'sg-site-media': JSON.stringify({ at: 0, value: { techniques } }) },
+  });
+  await visit.release();
+  await visit.locator('#panelDiagram .step-diagram').waitFor({ timeout: 5000 });
+  assert.match(await visit.locator('#panelDiagram .step-caption').textContent(), /First step EN/);
+  assert.equal((await visit.locator('#panelDiagram .step-count').textContent()).trim(), '1 / 3');
+  await visit.locator('#panelDiagram [data-diagram-step="1"]').click();
+  assert.match(await visit.locator('#panelDiagram .step-caption').textContent(), /Second step EN/);
+  assert.equal((await visit.locator('#panelDiagram .step-count').textContent()).trim(), '2 / 3');
+  // Switching language updates the step caption without losing the step or re-reading Firestore.
+  await visit.locator('#panelClose').click();
+  await visit.locator('[data-lang="pt"]').click();
+  await visit.locator(`main [data-technique="${technique}"]`).first().click();
+  await until(async () => /Segundo passo PT/.test(await visit.locator('#panelDiagram .step-caption').textContent()), 'step caption switches to PT');
+  assert.equal((await visit.locator('#panelDiagram .step-count').textContent()).trim(), '2 / 3');
+  // Toggle all-steps view and verify every frame renders.
+  await visit.locator('#panelDiagram [data-diagram-mode]').click();
+  assert.equal(await visit.locator('#panelDiagram .step-card').count(), 3);
+  // Zoom step 2, advance with ArrowRight to step 3, close with Escape without closing the panel.
+  await visit.locator('#panelDiagram [data-diagram-zoom="1"]').click();
+  await visit.locator('#diagramZoom[open]').waitFor({ timeout: 3000 });
+  assert.match(await visit.locator('#diagramZoom .zoom-caption').textContent(), /Segundo passo PT/);
+  await visit.keyboard.press('ArrowRight');
+  assert.match(await visit.locator('#diagramZoom .zoom-caption').textContent(), /Terceiro passo PT/);
+  await visit.keyboard.press('Escape');
+  await visit.waitForFunction(() => !document.getElementById('diagramZoom')?.open);
+  assert.equal(await visit.locator('#panel').isVisible(), true, 'panel stays open after closing zoom');
+  assert.deepEqual(visit.reads.filter((name) => name.startsWith('diagrams/')), [`diagrams/${technique}`], 'step diagram read once');
+  await visit.context().close();
+});
+
+await step('hidden diagrams (per move or site-wide) stay hidden from visitors and are not read', async () => {
+  const img = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==';
+  const hiddenMove = 'top-base';
+  const visibleMove = 'bottom-triangle';
+  const stored = {
+    'site/media': firestoreFields({ techniques: { [hiddenMove]: { diagram: true, diagramHidden: true }, [visibleMove]: { diagram: true } } }),
+    [`diagrams/${hiddenMove}`]: firestoreFields({ image: img }),
+    [`diagrams/${visibleMove}`]: firestoreFields({ image: img }),
+  };
+  const visit = await openLate(`/#t-${hiddenMove}`, 'en-US', {}, { stored });
+  await visit.release();
+  await visit.waitForTimeout(300);
+  assert.equal(await visit.locator('#panelDiagram, .diagram-notice').count(), 0, 'per-move hidden diagram stays hidden signed out');
+  assert.deepEqual(visit.reads.filter((name) => name.startsWith('diagrams/')), [], 'hidden diagram is never read');
+  await visit.context().close();
+
+  const globalHidden = await openLate(`/#t-${visibleMove}`, 'en-US', {}, {
+    stored: {
+      'site/media': firestoreFields({ diagramsHidden: true, techniques: { [visibleMove]: { diagram: true } } }),
+      [`diagrams/${visibleMove}`]: firestoreFields({ image: img }),
+    },
+  });
+  await globalHidden.release();
+  await globalHidden.waitForTimeout(300);
+  assert.equal(await globalHidden.locator('#panelDiagram, .diagram-notice').count(), 0, 'globally hidden diagrams stay hidden signed out');
+  assert.deepEqual(globalHidden.reads.filter((name) => name.startsWith('diagrams/')), [], 'globally hidden diagram is never read');
+  await globalHidden.context().close();
 });
 
 await step('a coach\'s link opened before the account is known waits for it, then goes to the first page for someone signed out', async () => {

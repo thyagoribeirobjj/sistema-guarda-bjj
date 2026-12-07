@@ -355,12 +355,14 @@ test('notes: one short note changes per save, at most 500 notes, nothing else st
 
 const image = (size) => `data:image/webp;base64,${'A'.repeat(size)}`;
 
-test('anyone can see videos and diagrams; only an admin can attach them', async () => {
+test('anyone can see videos and diagrams; only an admin can attach or hide them', async () => {
   await write('diagrams/top-base', { image: image(100) }, 'setup');
   assert.equal(await read('site/media'), 'allowed');
   assert.equal(await read('diagrams/top-base'), 'allowed');
-  const media = { techniques: { 'top-base': { video: 'dQw4w9WgXcQ', diagram: true } } };
+  const media = { diagramsHidden: true, techniques: { 'top-base': { video: 'dQw4w9WgXcQ', diagram: true, diagramHidden: true } } };
+  assert.equal(await write('site/media', media), 'denied');
   assert.equal(await write('site/media', media, 'student'), 'denied');
+  assert.equal(await write('site/media', { ...media, updatedBy: 'coach@example.com' }, 'admin'), 'denied');
   assert.equal(await write('site/media', media, 'admin'), 'allowed');
   assert.equal(await write('diagrams/top-base', { image: image(100) }), 'denied');
   assert.equal(await write('diagrams/top-base', { image: image(100) }, 'student'), 'denied');
@@ -374,6 +376,25 @@ test('a diagram must be a small image', async () => {
   assert.equal(await save({ image: 'data:text/html;base64,PHNjcmlwdD4=' }), 'denied');
   assert.equal(await save({ image: image(100), updatedBy: 'coach@example.com' }), 'denied');
   assert.equal(await save({ image: image(100), note: 'extra field' }), 'denied');
+});
+
+test('a step-by-step diagram holds 1 to 8 small step images with optional PT/EN captions', async () => {
+  const save = (data, who = 'admin') => write('diagrams/bottom-triangle', data, who);
+  const step = (size = 100) => ({ image: image(size), pt: 'Passo em português', en: 'Step in English' });
+  assert.equal(await save({ steps: [step()] }, 'student'), 'denied');
+  assert.equal(await save({ steps: [step()] }, null), 'denied');
+  assert.equal(await save({ steps: [step()] }), 'allowed');
+  assert.equal(await save({ steps: Array.from({ length: 8 }, () => step(50000)) }), 'allowed');
+  assert.equal(await save({ steps: [{ image: image(100) }] }), 'allowed');
+  assert.equal(await save({ steps: [] }), 'denied');
+  assert.equal(await save({ steps: Array.from({ length: 9 }, () => step()) }), 'denied');
+  assert.equal(await save({ image: image(100), steps: [step()] }), 'denied');
+  assert.equal(await save({ steps: [step(260000)] }), 'denied');
+  assert.equal(await save({ steps: [{ image: 'data:text/html;base64,PHNjcmlwdD4=' }] }), 'denied');
+  assert.equal(await save({ steps: [{ image: image(100), en: 'x'.repeat(301) }] }), 'denied');
+  assert.equal(await save({ steps: [{ image: image(100), en: 42 }] }), 'denied');
+  assert.equal(await save({ steps: [{ image: image(100), extra: 'nope' }] }), 'denied');
+  assert.equal(await save({ steps: [step()], updatedBy: 'coach@example.com' }), 'denied');
 });
 
 tvRuleTests({ test, assert, read, write, remove });

@@ -3,6 +3,7 @@ import { state } from './state.js';
 import { t } from './strings.js';
 import { closeMenus, openedMenu, moveInMenu } from './nav.js';
 import { redrawPanel, closePanel, panelOpen, stepPanel, typing } from './panel.js';
+import { diagramZoomOpen, stepDiagram, closeDiagramZoom } from './diagram.js';
 import { changeNote } from './notes.js';
 import { shrinkImage } from './media.js';
 import { features } from './features.js';
@@ -29,6 +30,7 @@ document.addEventListener('click', (event) => {
     return;
   }
   if (outsideMenus(event.target)) closeMenus();
+  if (event.target.id === 'diagramZoom') { closeDiagramZoom(); return; }
   for (const [selector, action] of clickActions) {
     const element = event.target.closest(selector);
     if (element) { action(element); return; }
@@ -68,8 +70,15 @@ document.addEventListener('note-not-saved', (event) => {
 });
 
 document.addEventListener('keydown', (event) => {
-  // The TV sheet is a <dialog>: Escape closes it by itself, and nothing behind it.
+  // The TV sheet and zoomed diagram are <dialog> elements: Escape closes them by itself, and nothing behind them.
   if ($('tvSheet').open) return;
+  if (diagramZoomOpen()) {
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      stepDiagram(event.key === 'ArrowRight' ? 1 : -1);
+    }
+    return;
+  }
   const menuOpen = Boolean(openedMenu());
   if (menuOpen && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
     event.preventDefault();

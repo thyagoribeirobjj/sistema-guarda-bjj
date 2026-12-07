@@ -6,7 +6,7 @@ import { t, text } from './strings.js';
 import { heart, techniqueChip, progressMarks, beltName, minBeltOf } from './views.js';
 import { noteOf, noteLength, readNotes, notesLoading, notesEpoch } from './notes.js';
 import { videoPreview } from './media.js';
-import { loadDiagram } from './firebase-media.js';
+import { showDiagram, forgetDiagram as clearDiagram, diagramBlock, diagramShown, stopDiagramPreview } from './diagram.js';
 import { countTechnique } from './analytics.js';
 
 // The technique, big; below it, the branches to where you can go next.
@@ -22,7 +22,6 @@ const groupMeta = {
   train: { icon: '🔁', label: 'groupTrain', hint: 'groupTrainHint' },
 };
 let whereGroup = '';
-const diagrams = new Map();
 // What the sheet was last drawn from, so drawing the same technique again can tell whether anything changed.
 let drawnMarkup = '';
 // The note box shows noteOf() as it was when it was filled. Typing here keeps the two the same; anything else that
@@ -39,26 +38,12 @@ function mediaControls(id, media) {
     <button type="button" class="chipbtn" data-save-video="${id}">${t('save')}</button>${media.video ? html`<button type="button" class="chipbtn" data-remove-video="${id}">${t('remove')}</button>` : ''}</div>
     <h5>${t('admin')} · ${t('diagram')}</h5>
     <div class="row"><label class="chipbtn">${t(media.diagram ? 'replaceDiagram' : 'addDiagram')}<input type="file" accept="image/*" data-diagram-file="${id}" hidden></label>${
-      media.diagram ? html`<button type="button" class="chipbtn" data-remove-diagram="${id}">${t('remove')}</button>` : ''}</div>
+      media.diagram ? html`<button type="button" class="chipbtn" data-toggle-diagram="${id}" aria-pressed="${Boolean(media.diagramHidden)}">${t(media.diagramHidden ? 'showDiagram' : 'hideDiagram')}</button><button type="button" class="chipbtn" data-remove-diagram="${id}">${t('remove')}</button>` : ''}</div>
     <p class="status" id="mediaStatus" role="status" tabindex="-1"></p></section>`;
 }
 
-// Read once per visit, and only once the database is there: a read that failed, or came too early, is tried again
-// the next time the technique is drawn (start() draws it again once the site is online).
-async function showDiagram(id) {
-  if (!state.online || !document.getElementById('panelDiagram')) return;
-  if (!diagrams.has(id)) {
-    const reading = loadDiagram(id);
-    diagrams.set(id, reading);
-    reading.catch(() => { if (diagrams.get(id) === reading) diagrams.delete(id); });
-  }
-  const image = await diagrams.get(id).catch(() => null);
-  const slot = document.getElementById('panelDiagram');
-  if (image && slot && !slot.firstChild && state.panel.current === id) slot.innerHTML = html`<img src="${image}" alt="${t('diagram')}">`;
-}
-
 export function forgetDiagram(id) {
-  diagrams.delete(id);
+  clearDiagram(id);
   drawnMarkup = '';
 }
 
@@ -129,7 +114,7 @@ function panelContent(id) {
     ${kidsOnly || !state.admin ? '' : html`<button type="button" class="chipbtn" data-tv>📺 ${t('showOnTv')}</button>`}<span class="status" id="shareStatus" role="status"></span></div>
     ${kidsOnly ? '' : html`<div class="marks" role="group" aria-label="${t('myProgress')}">${['learning', 'done'].map((mark) => html`<button type="button" class="chipbtn" data-progress="${id}:${mark}" aria-pressed="${progressOf(id) === mark}">${progressMarks[mark]} ${t(mark)}</button>`)}</div>`}
     ${videoPreview(media.video)}
-    ${media.diagram ? html`<div class="diagram" id="panelDiagram"></div>` : ''}
+    ${diagramBlock(id)}
     <h5>${t('whatItIs')}</h5><p>${text(technique.d)}</p>
     ${steps.length ? html`<h5>${t('steps')}</h5><ol class="steplist">${steps}</ol>` : ''}
     ${technique.t ? html`<h5>${t('keyPoint')}</h5><p class="key-p">${text(technique.t)}</p>` : ''}
@@ -161,7 +146,7 @@ export function openPanel(id, { remember = true, focus = '#panelClose', list } =
   else {
     const box = document.getElementById('noteBox');
     if (box && !boxCurrent(id)) fillNoteBox(box, id);
-    if (state.media[id]?.diagram) showDiagram(id);
+    if (diagramShown(id)) showDiagram(id);
   }
   // Opening a technique adds one step to the browser's history, so the phone's back button closes it.
   // Moving between techniques inside the panel replaces that step. { panel: true } marks a step the site added.
@@ -214,7 +199,7 @@ function drawPanel(id, markup, again, focus) {
   scrim().hidden = false;
   document.documentElement.classList.add('panel-open');
   panel().scrollTop = again ? scrolled : 0;
-  if (state.media[id]?.diagram) showDiagram(id);
+  if (diagramShown(id)) showDiagram(id);
   if (typingNote) (keepBox ? typingNote : box).focus({ preventScroll: true });
   else if (focus !== null || !again) (panel().querySelector(focus || '#panelClose') || panel().querySelector('#panelClose')).focus();
   else if (active) {
@@ -263,6 +248,7 @@ export function closePanel({ fromHistory = false } = {}) {
   panel().hidden = true;
   scrim().hidden = true;
   document.documentElement.classList.remove('panel-open');
+  stopDiagramPreview(state.panel.current);
   state.panel = { current: null, history: [], list: [] };
   chip?.focus();
   if (fromHistory) return;
@@ -282,6 +268,7 @@ let swipeStart = null;
 // The sheet can redraw under the finger (a diagram arrives, say). A touch keeps reporting to the element it began on,
 // even once that element has left the page, so the end of the swipe is listened for there, not on the sheet.
 panel().addEventListener('touchstart', (event) => {
+  if (event.target.closest?.('.step-stage')) { swipeStart = null; return; }
   swipeStart = event.touches.length === 1 && !typing(event.target) ? event.touches[0] : null;
   if (swipeStart) event.target.addEventListener('touchend', swipeEnd, { once: true, passive: true });
 }, { passive: true });

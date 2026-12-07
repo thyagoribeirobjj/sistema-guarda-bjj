@@ -1,11 +1,12 @@
 import { findTechnique, belts, kidsBelts } from './content.js';
 import { signIn, loadPastWeeks } from './firebase.js';
-import { saveVideo, removeDiagram } from './firebase-media.js';
+import { saveVideo, removeDiagram, saveDiagramHidden } from './firebase-media.js';
 import { settings, changeSettings, toggleFavorite, markProgress } from './settings.js';
 import { state } from './state.js';
 import { t, text } from './strings.js';
 import { toggleParts, openMenu, closeMenus } from './nav.js';
 import { openPanel, redrawPanel, panelBack, closePanel, forgetDiagram, stepPanel, techniquesIn, pickWhereGroup } from './panel.js';
+import { stepDiagram, goDiagramStep, toggleDiagramMode, openDiagramZoom, closeDiagramZoom, toggleDiagramPreview, stopDiagramPreview } from './diagram.js';
 import { sendWaiting } from './notes.js';
 import { youtubeId, videoPlayer } from './media.js';
 import { closeDeletionNote, signOutOnPurpose } from './delete-data.js';
@@ -47,7 +48,12 @@ export async function changeMedia(id, field, save) {
     const value = await save();
     state.media[id] = { ...state.media[id], [field]: value };
     if (!value) delete state.media[id][field];
-    forgetDiagram(id);
+    if (field === 'diagram') {
+      if (!value) delete state.media[id].diagramHidden;
+      forgetDiagram(id);
+    } else if (field === 'diagramHidden' && value) {
+      stopDiagramPreview(id);
+    }
     render();
     // The sheet stays where the admin was, at the line that says it is saved.
     redrawPanel('#mediaStatus');
@@ -133,6 +139,11 @@ export const clickActions = [
   ['[data-tv-send]', () => features.coach?.tv.sendTvLink()],
   ['[data-tv-big]', (el) => features.coach?.tv.toggleBigScreen(el)],
   ['[data-step]', (el) => stepPanel(Number(el.dataset.step))],
+  ['[data-diagram-step]', (el) => stepDiagram(Number(el.dataset.diagramStep))],
+  ['[data-diagram-go]', (el) => goDiagramStep(Number(el.dataset.diagramGo))],
+  ['[data-diagram-mode]', () => toggleDiagramMode()],
+  ['[data-diagram-zoom]', (el) => openDiagramZoom(Number(el.dataset.diagramZoom))],
+  ['[data-diagram-zoom-close]', () => closeDiagramZoom()],
   ['[data-where-group]', (el) => pickWhereGroup(el.dataset.whereGroup)],
   // A technique opened from the page moves, with next and previous, through the others there (or in its week).
   ['[data-technique]', (el) => openPanel(el.dataset.technique, el.closest('#panel') ? {} : { list: techniquesIn(el.closest('[data-list]') || $('main')) })],
@@ -153,6 +164,16 @@ export const clickActions = [
     return videoId;
   })],
   ['[data-remove-video]', (el) => changeMedia(el.dataset.removeVideo, 'video', async () => { await saveVideo(el.dataset.removeVideo, null); return null; })],
+  ['[data-toggle-diagram]', (el) => {
+    const id = el.dataset.toggleDiagram;
+    const hide = !state.media[id]?.diagramHidden;
+    changeMedia(id, 'diagramHidden', async () => { await saveDiagramHidden(id, hide); return hide || null; });
+  }],
+  ['[data-preview-diagram]', (el) => {
+    const id = el.dataset.previewDiagram;
+    toggleDiagramPreview(id);
+    redrawPanel(`[data-preview-diagram="${id}"]`);
+  }],
   ['[data-remove-diagram]', (el) => changeMedia(el.dataset.removeDiagram, 'diagram', async () => { await removeDiagram(el.dataset.removeDiagram); return null; })],
   ['#panelBack', panelBack],
   ['#panelClose, #scrim', () => closePanel()],

@@ -9,6 +9,7 @@ export const state = {
   pastWeeks: null,
   pastWeeksStatus: '',
   media: {},
+  diagramsHidden: false,
   online: false,
   account: null,
   admin: false,
