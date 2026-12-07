@@ -6,7 +6,7 @@ import { t, text } from './strings.js';
 import { heart, techniqueChip, progressMarks, beltName, minBeltOf } from './views.js';
 import { noteOf, noteLength, readNotes, notesLoading, notesEpoch } from './notes.js';
 import { videoPreview } from './media.js';
-import { showDiagram, forgetDiagram as clearDiagram } from './diagram.js';
+import { showDiagram, forgetDiagram as clearDiagram, diagramBlock, diagramShown, stopDiagramPreview } from './diagram.js';
 import { countTechnique } from './analytics.js';
 
 // The technique, big; below it, the branches to where you can go next.
@@ -38,7 +38,7 @@ function mediaControls(id, media) {
     <button type="button" class="chipbtn" data-save-video="${id}">${t('save')}</button>${media.video ? html`<button type="button" class="chipbtn" data-remove-video="${id}">${t('remove')}</button>` : ''}</div>
     <h5>${t('admin')} · ${t('diagram')}</h5>
     <div class="row"><label class="chipbtn">${t(media.diagram ? 'replaceDiagram' : 'addDiagram')}<input type="file" accept="image/*" data-diagram-file="${id}" hidden></label>${
-      media.diagram ? html`<button type="button" class="chipbtn" data-remove-diagram="${id}">${t('remove')}</button>` : ''}</div>
+      media.diagram ? html`<button type="button" class="chipbtn" data-toggle-diagram="${id}" aria-pressed="${Boolean(media.diagramHidden)}">${t(media.diagramHidden ? 'showDiagram' : 'hideDiagram')}</button><button type="button" class="chipbtn" data-remove-diagram="${id}">${t('remove')}</button>` : ''}</div>
     <p class="status" id="mediaStatus" role="status" tabindex="-1"></p></section>`;
 }
 
@@ -114,7 +114,7 @@ function panelContent(id) {
     ${kidsOnly || !state.admin ? '' : html`<button type="button" class="chipbtn" data-tv>📺 ${t('showOnTv')}</button>`}<span class="status" id="shareStatus" role="status"></span></div>
     ${kidsOnly ? '' : html`<div class="marks" role="group" aria-label="${t('myProgress')}">${['learning', 'done'].map((mark) => html`<button type="button" class="chipbtn" data-progress="${id}:${mark}" aria-pressed="${progressOf(id) === mark}">${progressMarks[mark]} ${t(mark)}</button>`)}</div>`}
     ${videoPreview(media.video)}
-    ${media.diagram ? html`<div class="diagram" id="panelDiagram"></div>` : ''}
+    ${diagramBlock(id)}
     <h5>${t('whatItIs')}</h5><p>${text(technique.d)}</p>
     ${steps.length ? html`<h5>${t('steps')}</h5><ol class="steplist">${steps}</ol>` : ''}
     ${technique.t ? html`<h5>${t('keyPoint')}</h5><p class="key-p">${text(technique.t)}</p>` : ''}
@@ -146,7 +146,7 @@ export function openPanel(id, { remember = true, focus = '#panelClose', list } =
   else {
     const box = document.getElementById('noteBox');
     if (box && !boxCurrent(id)) fillNoteBox(box, id);
-    if (state.media[id]?.diagram) showDiagram(id);
+    if (diagramShown(id)) showDiagram(id);
   }
   // Opening a technique adds one step to the browser's history, so the phone's back button closes it.
   // Moving between techniques inside the panel replaces that step. { panel: true } marks a step the site added.
@@ -199,7 +199,7 @@ function drawPanel(id, markup, again, focus) {
   scrim().hidden = false;
   document.documentElement.classList.add('panel-open');
   panel().scrollTop = again ? scrolled : 0;
-  if (state.media[id]?.diagram) showDiagram(id);
+  if (diagramShown(id)) showDiagram(id);
   if (typingNote) (keepBox ? typingNote : box).focus({ preventScroll: true });
   else if (focus !== null || !again) (panel().querySelector(focus || '#panelClose') || panel().querySelector('#panelClose')).focus();
   else if (active) {
@@ -248,6 +248,7 @@ export function closePanel({ fromHistory = false } = {}) {
   panel().hidden = true;
   scrim().hidden = true;
   document.documentElement.classList.remove('panel-open');
+  stopDiagramPreview(state.panel.current);
   state.panel = { current: null, history: [], list: [] };
   chip?.focus();
   if (fromHistory) return;

@@ -25,7 +25,7 @@ const doubleLines = (page) => page.locator('#accountMenu > *').evaluateAll((part
   return lineBelow && lineAbove && gap < 12 ? [`${before.className || before.id} / ${part.className || part.id}`] : [];
 }));
 
-export async function coachSteps({ coach, step, stored, until, today, visitor, people, uid }) {
+export async function coachSteps({ coach, step, seed, stored, until, today, visitor, people, uid }) {
   await step('the coach finds the Coach section at the foot of the account menu and the sidebar, and Method and the lesson builder open from it', async () => {
     await coach.open('', '#curriculum');
     await coach.locator('#sidebar .side-coach a[href="#lesson"]').waitFor();
@@ -192,5 +192,78 @@ export async function coachSteps({ coach, step, stored, until, today, visitor, p
     assert.match(await coach.locator('#picksLabel').innerText(), /Next week's techniques/i);
     await coach.locator('[data-form="week"]').click();
     assert.match(await coach.locator('label[for="title"]').innerText(), /This week's class/i);
+  });
+
+  await step('the coach shows and hides diagrams en masse and per move in Admin and on the technique sheet', async () => {
+    const stepMove = 'top-base';
+    const singleMove = 'bottom-triangle';
+    const img = 'data:image/webp;base64,UklGRh4AAABXRUJQVlA4TBEAAAAvAAAAAAfQ//73v/+BiOh/AAA=';
+    await seed(`diagrams/${stepMove}`, { steps: [{ image: img, pt: 'Passo 1 PT', en: 'Step 1 EN' }, { image: img, pt: 'Passo 2 PT', en: 'Step 2 EN' }] });
+    await seed(`diagrams/${singleMove}`, { image: img });
+    await seed('site/media', { techniques: { [stepMove]: { diagram: true }, [singleMove]: { diagram: true } } });
+
+    await coach.open('admin.html');
+    await coach.locator('#diagrams [data-diagrams-global="hide"]').waitFor();
+    assert.match(await coach.locator('#diagrams .diagram-summary').innerText(), /Showing diagrams to students · 2 stored/);
+
+    // Expand top-base's part, preview its steps inline, then hide just that move.
+    await coach.locator('#findDiagram').fill('Base');
+    await coach.locator(`[data-admin-preview="${stepMove}"]`).click();
+    await coach.locator(`[data-diagram-row="${stepMove}"] .diagram-preview-card`).first().waitFor();
+    assert.equal(await coach.locator(`[data-diagram-row="${stepMove}"] .diagram-preview-card`).count(), 2);
+    await coach.locator(`[data-admin-toggle="${stepMove}"]`).click();
+    await until(async () => (await stored('site/media'))?.techniques?.[stepMove]?.diagramHidden === true, 'per-move hide saved');
+    assert.match(await coach.locator('#diagrams .diagram-summary').innerText(), /1 hidden individually/);
+
+    // A student sees bottom-triangle's diagram, not the suppressed top-base diagram.
+    const viewer = await visitor(people.learner);
+    await viewer.open('', `#t-${stepMove}`);
+    await viewer.locator(`#panel [data-favorite="${stepMove}"]`).waitFor();
+    await viewer.waitForTimeout(400);
+    assert.equal(await viewer.locator('#panelDiagram, .diagram-notice').count(), 0, 'student does not see individually hidden diagram');
+    await viewer.open('', `#t-${singleMove}`);
+    await viewer.locator('#panelDiagram img').waitFor({ timeout: 5000 });
+
+    // On the technique sheet, the coach sees the hidden notice, can preview it, and can unhide it in one click.
+    await coach.open('', `#t-${stepMove}`);
+    await coach.locator('#panel .diagram-notice').waitFor();
+    assert.equal(await coach.locator('#panelDiagram').count(), 0, 'hidden until coach clicks Preview');
+    await coach.locator(`#panel [data-preview-diagram="${stepMove}"]`).click();
+    await coach.locator('#panelDiagram .step-diagram').waitFor({ timeout: 5000 });
+    await coach.locator(`#panel .media-admin [data-toggle-diagram="${stepMove}"]`).click();
+    await until(async () => !(await stored('site/media'))?.techniques?.[stepMove]?.diagramHidden, 'unhidden from sheet');
+    await coach.locator('#panelDiagram .step-diagram').waitFor({ timeout: 5000 });
+    assert.equal(await coach.locator('#panel .diagram-notice').count(), 0, 'notice gone once shown');
+
+    // En-masse hide in Admin hides every diagram while preserving per-move flags.
+    await coach.open('admin.html');
+    await coach.locator('#findDiagram').fill('Triangle');
+    await coach.locator(`[data-admin-toggle="${singleMove}"]`).click();
+    await until(async () => (await stored('site/media'))?.techniques?.[singleMove]?.diagramHidden === true, 'singleMove hidden');
+    await coach.locator('#diagrams [data-diagrams-global="hide"]').click();
+    await until(async () => (await stored('site/media'))?.diagramsHidden === true, 'all diagrams hidden');
+    assert.match(await coach.locator('#diagrams .diagram-summary').innerText(), /All diagrams hidden from students/);
+
+    await viewer.evaluate(() => localStorage.removeItem('sg-site-media'));
+    await viewer.open('', `#t-${stepMove}`);
+    await viewer.reload();
+    await viewer.locator(`#panel [data-favorite="${stepMove}"]`).waitFor();
+    await viewer.waitForTimeout(400);
+    assert.equal(await viewer.locator('#panelDiagram, .diagram-notice').count(), 0, 'student sees no diagram while globally hidden');
+
+    // Turn global show back on: top-base shows again, bottom-triangle stays individually hidden.
+    await coach.locator('#diagrams [data-diagrams-global="show"]').click();
+    await until(async () => !(await stored('site/media'))?.diagramsHidden, 'global hide cleared');
+    await viewer.evaluate(() => localStorage.removeItem('sg-site-media'));
+    await viewer.open('', `#t-${stepMove}`);
+    await viewer.reload();
+    await viewer.locator('#panelDiagram .step-diagram').waitFor({ timeout: 5000 });
+    await viewer.open('', `#t-${singleMove}`);
+    await viewer.locator(`#panel [data-favorite="${singleMove}"]`).waitFor();
+    await viewer.waitForTimeout(400);
+    assert.equal(await viewer.locator('#panelDiagram, .diagram-notice').count(), 0, 'per-move hide preserved after global show');
+
+    await viewer.context().close();
+    await seed('site/media', { techniques: {} });
   });
 }

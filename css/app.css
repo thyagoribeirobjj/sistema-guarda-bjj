@@ -239,6 +239,8 @@ a.primary{text-decoration:none;display:inline-block}
 .zoom-caption{text-align:center;margin-top:10px}
 @media (pointer:coarse){.step-thumb{flex-basis:84px;min-height:44px}.step-toggle{min-height:44px}}
 .vtag{color:var(--accent);font-size:11px}
+.diagram-notice{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin:10px 0 4px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;background:var(--surface-2);font-size:13.5px;color:var(--muted)}
+.diagram-notice-actions{display:flex;flex-wrap:wrap;gap:6px}
 .media-admin{margin-top:22px;padding-top:6px;border-top:1px dashed var(--line)}
 .media-admin .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .media-admin input[type=url]{flex:1;min-width:180px;font:500 14px var(--body);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}

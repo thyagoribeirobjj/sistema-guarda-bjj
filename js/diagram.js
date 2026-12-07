@@ -10,11 +10,46 @@ import { loadDiagram } from './firebase-media.js';
 const diagrams = new Map();
 const loaded = new Map();
 const viewState = new Map();
+const previewing = new Set();
 const safeImage = /^data:image\/(webp|png|jpeg|gif);base64,[A-Za-z0-9+/=]+$/;
 
 const slotEl = () => document.getElementById('panelDiagram');
 const zoomEl = () => document.getElementById('diagramZoom');
-const validSrc = (src) => (typeof src === 'string' && safeImage.test(src) ? src : '');
+export const validSrc = (src) => (typeof src === 'string' && safeImage.test(src) ? src : '');
+
+export function diagramHidden(id) {
+  return Boolean(state.diagramsHidden || state.media[id]?.diagramHidden);
+}
+
+export function diagramShown(id) {
+  return Boolean(state.media[id]?.diagram && (!diagramHidden(id) || (state.admin && previewing.has(id))));
+}
+
+export function toggleDiagramPreview(id) {
+  if (!state.admin) return;
+  if (previewing.has(id)) previewing.delete(id);
+  else previewing.add(id);
+}
+
+export function stopDiagramPreview(id) {
+  if (id) previewing.delete(id);
+  else previewing.clear();
+}
+
+export function diagramBlock(id) {
+  const media = state.media[id];
+  if (!media?.diagram) return '';
+  if (!diagramHidden(id)) return html`<div class="diagram" id="panelDiagram"></div>`;
+  if (!state.admin) return '';
+  const showing = previewing.has(id);
+  const noteKey = state.diagramsHidden && media.diagramHidden
+    ? 'diagramHiddenBoth'
+    : state.diagramsHidden ? 'diagramHiddenAll' : 'diagramHiddenMove';
+  return html`<div class="diagram-notice" role="note"><span>${t(noteKey)}</span><div class="diagram-notice-actions">
+    <button type="button" class="chipbtn" data-preview-diagram="${id}" aria-pressed="${showing}">${t(showing ? 'hidePreview' : 'previewDiagram')}</button>${
+    media.diagramHidden ? html`<button type="button" class="chipbtn" data-toggle-diagram="${id}">${t('showDiagram')}</button>` : ''}</div></div>${
+    showing ? html`<div class="diagram" id="panelDiagram"></div>` : ''}`;
+}
 
 function viewOf(id, count) {
   const current = viewState.get(id) || { index: 0, mode: 'one' };
@@ -24,14 +59,14 @@ function viewOf(id, count) {
   return next;
 }
 
-function stepCaption(id, step, index) {
+export function stepCaption(id, step, index) {
   const fromStep = step?.[settings.language] || step?.pt || step?.en || '';
   if (fromStep) return fromStep;
   const fallback = findTechnique(id)?.technique?.s?.[index];
   return fallback ? (settings.language === 'pt' ? fallback[0] : fallback[1]) : '';
 }
 
-function validSteps(diagram) {
+export function validSteps(diagram) {
   return (diagram?.steps || []).filter((step) => validSrc(step?.image));
 }
 
@@ -132,20 +167,21 @@ function renderZoom(id, diagram) {
 // Read once per visit, and only once the database is there: a read that failed, or came too early, is tried again
 // the next time the technique is drawn (start() draws it again once the site is online).
 export async function showDiagram(id) {
-  if (!state.online || !slotEl()) return;
+  if (!state.online || !slotEl() || !diagramShown(id)) return;
   if (!diagrams.has(id)) {
     const reading = loadDiagram(id).then((value) => { loaded.set(id, value); return value; });
     diagrams.set(id, reading);
     reading.catch(() => { if (diagrams.get(id) === reading) diagrams.delete(id); });
   }
   const diagram = await diagrams.get(id).catch(() => null);
-  if (diagram && state.panel.current === id) renderSlot(id, diagram);
+  if (diagram && state.panel.current === id && diagramShown(id)) renderSlot(id, diagram);
 }
 
 export function forgetDiagram(id) {
   diagrams.delete(id);
   loaded.delete(id);
   viewState.delete(id);
+  previewing.delete(id);
 }
 
 export function stepDiagram(delta) {

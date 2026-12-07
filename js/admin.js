@@ -4,6 +4,7 @@ import { startFirebase, onAccountChange, checkAdmin } from './firebase.js';
 import { applyTheme, useAccount } from './settings.js';
 import { t } from './strings.js';
 import { showStudents, hideStudents } from './students.js';
+import { showDiagrams, hideDiagrams } from './admin-diagrams.js';
 import { openRemote, closeRemote, remoteAsked } from './remote.js';
 import { page, accountLine } from './admin-page.js';
 import { openWeek } from './admin-week.js';
@@ -15,10 +16,12 @@ import { openWeek } from './admin-week.js';
 // field and can be corrected by hand; a hand-made correction is never replaced without asking (js/translation.js).
 // This file starts the page and follows the account; the week's form is js/admin-week.js.
 const main = document.getElementById('main');
+const diagramsSlot = document.getElementById('diagrams');
 const studentsSlot = document.getElementById('students');
 const remoteSlot = document.getElementById('remote');
 
 function message(textKey, extra = '') {
+  hideDiagrams(diagramsSlot);
   hideStudents(studentsSlot);
   closeRemote(remoteSlot);
   main.hidden = false;
@@ -61,6 +64,7 @@ async function start() {
 }
 
 async function showPage(email) {
+  hideDiagrams(diagramsSlot);
   hideStudents(studentsSlot);
   if (remoteAsked()) {
     main.hidden = true;
@@ -70,6 +74,7 @@ async function showPage(email) {
   closeRemote(remoteSlot);
   main.hidden = false;
   await openWeek(email);
+  showDiagrams(diagramsSlot);
   showStudents(studentsSlot);
 }
 

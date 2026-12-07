@@ -2,6 +2,25 @@
 .admin-forms{margin:0 0 12px}
 .next-ready{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px;font-size:14px}
 .next-ready .confirm{margin-top:0}
+.diagrams-section{margin-top:28px}
+.diagram-global{display:grid;gap:10px;margin:0 0 12px}
+.diagram-summary{margin:0;font-size:14px;color:var(--muted)}
+.diagram-global-bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.diagram-list{display:grid;gap:8px;padding-top:10px}
+.diagram-row{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.diagram-row.is-hidden{border-style:dashed}
+.diagram-row-main{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.diagram-row-info{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;min-width:0;flex:1 1 200px}
+.diagram-row-name{font-weight:600;font-size:14.5px;color:var(--ink)}
+.diagram-row-stage{font-size:12.5px;color:var(--muted)}
+.diagram-pill{display:inline-block;padding:1px 7px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);font:600 11px var(--body);letter-spacing:.04em;text-transform:uppercase}
+.diagram-row-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.diagram-preview{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.diagram-preview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.diagram-preview-card{position:relative;margin:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.diagram-preview-card.single{max-width:340px}
+.diagram-preview-card img{display:block;width:100%;height:auto}
+.diagram-preview-card figcaption{padding:6px 8px;font-size:12.5px;line-height:1.35;color:var(--ink)}
 .students-section{margin-top:28px;padding-bottom:48px}
 .student-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 .student-tools .search{flex:1 1 220px;max-width:none}

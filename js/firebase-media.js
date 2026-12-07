@@ -3,12 +3,19 @@
 import { database, site, forget, read, write } from './firebase.js';
 
 // ---- each move's video, diagram and minimum belt ----
-// site/media holds { techniques: { <id>: { video: <YouTube id>, diagram: true, minBelt: 'blue' } } }.
+// site/media holds { diagramsHidden?: true, techniques: { <id>: { video: <YouTube id>, diagram: true, diagramHidden?: true, minBelt: 'blue' } } }.
 // minBelt is set only where an admin gave the move a minimum belt; without it the move is for everyone.
+// diagramsHidden hides every diagram from students at once; diagramHidden hides one move while keeping its image.
 // The diagram image itself sits in diagrams/<id> and is read only when someone opens that move.
 
+export async function loadMediaState({ fresh = false, strict = false } = {}) {
+  const readMedia = site('media', fresh);
+  const doc = strict ? await readMedia : await readMedia.catch(() => null);
+  return { techniques: doc?.techniques || {}, diagramsHidden: Boolean(doc?.diagramsHidden) };
+}
+
 export async function loadMedia({ fresh = false } = {}) {
-  return (await site('media', fresh).catch(() => null))?.techniques || {};
+  return (await loadMediaState({ fresh })).techniques;
 }
 
 async function saveMediaField(id, field, value) {
@@ -48,10 +55,25 @@ export async function saveDiagramSteps(id, steps) {
   await saveMediaField(id, 'diagram', true);
 }
 
+export function saveDiagramHidden(id, hidden) {
+  return saveMediaField(id, 'diagramHidden', hidden ? true : null);
+}
+
+export async function saveAllDiagramsHidden(hidden) {
+  const { db, fb } = database();
+  await fb.setDoc(fb.doc(db, 'site/media'),
+    { diagramsHidden: hidden ? true : fb.deleteField(), updatedBy: fb.deleteField(), updatedAt: fb.serverTimestamp() },
+    { merge: true });
+  forget('media');
+}
+
 export async function removeDiagram(id) {
   const { db, fb } = database();
   await fb.deleteDoc(fb.doc(db, `diagrams/${id}`));
-  await saveMediaField(id, 'diagram', null);
+  await fb.setDoc(fb.doc(db, 'site/media'),
+    { techniques: { [id]: { diagram: fb.deleteField(), diagramHidden: fb.deleteField() } }, updatedBy: fb.deleteField(), updatedAt: fb.serverTimestamp() },
+    { merge: true });
+  forget('media');
 }
 
 // ---- translation ----

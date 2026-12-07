@@ -456,6 +456,7 @@ await step('another student cannot read the first student\'s settings, notes or 
   assert.equal(await tryInPage(other, 'loadUserSettings', uid.other), 'allowed', 'but can read their own');
   await other.open('admin.html');
   await other.locator('main', { hasText: 'can only view the site' }).waitFor();
+  assert.equal(await other.locator('#diagrams').isVisible(), false, 'no Diagrams section');
   assert.equal(await other.locator('#students').isVisible(), false, 'no Students section');
   await other.context().close();
 });
@@ -670,7 +671,7 @@ await step('editing this week keeps the prepared week, and this week cannot be d
   assert.deepEqual((await stored('site/weeks')).weeks.map((one) => one.weekOf), [oldWeek.weekOf, pastWeek.weekOf], 'the same week edited is not filed');
 });
 
-await coachSteps({ coach, step, stored, until, today, visitor, people, uid });
+await coachSteps({ coach, step, seed, stored, until, today, visitor, people, uid });
 
 await step('cancelling next week removes it, and it can be prepared again', async () => {
   await coach.locator('[data-form="next"]').click();

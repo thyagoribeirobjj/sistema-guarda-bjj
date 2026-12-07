@@ -1,11 +1,12 @@
 import { loadContent } from './content.js';
 import { html } from './html.js';
 import { startFirebase, onAccountChange, isAdmin, loadWeek, lastSeen } from './firebase.js';
-import { loadMedia } from './firebase-media.js';
+import { loadMediaState } from './firebase-media.js';
 import { applyTheme, settings, useAccount } from './settings.js';
 import { state, startTvMode, tvScreenAsked } from './state.js';
 import { t } from './strings.js';
 import { redrawPanel, panelOpen } from './panel.js';
+import { stopDiagramPreview, closeDiagramZoom } from './diagram.js';
 import { awaitAccount } from './notes.js';
 import { weekOn, localDate } from './week.js';
 import { startAnalytics, onCookieChoiceChange, holdCountingFor, classKnown } from './analytics.js';
@@ -29,8 +30,11 @@ let accountTurn = 0;
 async function accountChanged(user) {
   const turn = ++accountTurn;
   // Signed out: no coach's tools from now on. Another account: its own admin answer is awaited.
-  if (!user) state.admin = false;
-  else if (user.uid !== state.account?.uid) state.adminKnown = false;
+  if (!user) {
+    state.admin = false;
+    stopDiagramPreview();
+    closeDiagramZoom();
+  } else if (user.uid !== state.account?.uid) state.adminKnown = false;
   state.account = user;
   holdCountingFor(user);
   const known = await useAccount(user);
@@ -54,6 +58,11 @@ function useWeek(stored) {
   ({ week: state.week, previous: state.weekBefore } = weekOn(stored, localDate()));
 }
 
+function useMedia(stored) {
+  state.media = stored?.techniques || {};
+  state.diagramsHidden = Boolean(stored?.diagramsHidden);
+}
+
 async function start() {
   applyTheme();
   startTvMode();
@@ -70,7 +79,7 @@ async function start() {
   }
   // The last copy this browser saw shows at once; a newer one replaces it below.
   useWeek(lastSeen('week'));
-  state.media = lastSeen('media')?.techniques || {};
+  useMedia(lastSeen('media'));
   awaitAccount(true);
   route();
 
@@ -91,9 +100,9 @@ async function start() {
   renderHeader();
   renderCookieBar();
   onAccountChange(accountChanged);
-  const [week, media] = await Promise.all([loadWeek().catch(() => null), loadMedia()]);
+  const [week, media] = await Promise.all([loadWeek().catch(() => null), loadMediaState()]);
   useWeek(week);
-  state.media = media;
+  useMedia(media);
   if (state.week && (location.hash === '#semana' || (!location.hash && firstPage() === 'semana'))) state.view = 'semana';
   if (!isPage(state.view)) state.view = firstPage();
   render();
