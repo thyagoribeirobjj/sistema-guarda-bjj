@@ -1,11 +1,13 @@
 import { loadUserSettings, saveUserSettings, signOut } from './firebase.js';
-import { belts, kidsBelts, themes, audiences } from './content.js';
+import { belts, kidsBelts, themes, audiences, accessibilityProfiles } from './content.js';
 import { useNotesAccount, leaveNotesAccount, forgetNotes } from './notes.js';
 import { deletionAsked, finishDeletion, signedOutHere } from './delete-data.js';
 
 // Each visitor's language, theme, class (audience), belt, favorites, progress, kids' challenges and lesson plan. Kept in this browser, and in the
 // database (users/{uid}) once they sign in, so they follow them to other devices.
+// Accessibility (limb profile) is kept in this browser only (sg-accessibility) and is never sent to the database.
 const storageKey = 'sg-settings';
+const accessibilityKey = 'sg-accessibility';
 const accountKey = 'sg-account';
 // Set while this browser belongs to an account whose settings it has not yet seen in the database (read or saved):
 // until then a missing document means "not saved yet", never "deleted".
@@ -23,6 +25,34 @@ const browserLanguage = (navigator.language || '').toLowerCase().startsWith('pt'
 export const settings = { language: browserLanguage, theme: '', audience: 'adult', belt: '', seenWeek: '', favorites: [], progress: {}, claims: {}, lesson: null };
 merge(readLocal());
 takeOldLesson();
+
+// Browser-only accessibility choice: never included in saved() or uploaded to Firebase.
+let accessibility = readAccessibility();
+
+function readAccessibility() {
+  try {
+    const value = localStorage.getItem(accessibilityKey) || '';
+    return accessibilityProfiles.includes(value) ? value : '';
+  } catch {
+    return '';
+  }
+}
+
+export function accessibilityProfile() {
+  return accessibility;
+}
+
+export function setAccessibility(profile) {
+  accessibility = accessibilityProfiles.includes(profile) ? profile : '';
+  try {
+    if (accessibility) localStorage.setItem(accessibilityKey, accessibility);
+    else localStorage.removeItem(accessibilityKey);
+  } catch {}
+}
+
+export function clearAccessibility() {
+  setAccessibility('');
+}
 
 let accountId = null;
 let accountSaved = false; // the account's settings exist in the database: read, or written once on this visit
@@ -142,6 +172,7 @@ export function leaveAccount() {
 async function accountDeleted() {
   leaveAccount();
   forgetPersonalMarks();
+  clearAccessibility();
   forgetAccount();
   store();
   forgetNotes();
@@ -153,6 +184,7 @@ async function accountDeleted() {
 // its marks, so the next visit is a fresh start, never a sign-out.
 function deletionStopped() {
   forgetPersonalMarks();
+  clearAccessibility();
   forgetAccount();
   store();
   forgetNotes();
@@ -164,6 +196,7 @@ document.addEventListener('account-deleted', () => { if (accountId) accountDelet
 // Signed out, "delete my data" clears what this browser keeps.
 export function clearThisBrowser() {
   forgetPersonalMarks();
+  clearAccessibility();
   store();
   forgetNotes();
 }

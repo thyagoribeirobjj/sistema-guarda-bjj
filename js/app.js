@@ -2,7 +2,7 @@ import { loadContent } from './content.js';
 import { html } from './html.js';
 import { startFirebase, onAccountChange, isAdmin, loadWeek, lastSeen } from './firebase.js';
 import { loadMediaState } from './firebase-media.js';
-import { applyTheme, settings, useAccount } from './settings.js';
+import { applyTheme, settings, useAccount, accessibilityProfile } from './settings.js';
 import { state, startTvMode, tvScreenAsked } from './state.js';
 import { t } from './strings.js';
 import { redrawPanel, panelOpen } from './panel.js';
@@ -10,7 +10,7 @@ import { stopDiagramPreview, closeDiagramZoom } from './diagram.js';
 import { awaitAccount } from './notes.js';
 import { weekOn, localDate } from './week.js';
 import { startAnalytics, onCookieChoiceChange, holdCountingFor, classKnown } from './analytics.js';
-import { features, loadCoachTools, loadKidsFeature } from './features.js';
+import { features, loadCoachTools, loadKidsFeature, loadAdaptiveFeature } from './features.js';
 import { $, isPage, firstPage, renderHeader, renderCookieBar, render, route } from './page.js';
 import './page-events.js';
 
@@ -71,8 +71,10 @@ async function start() {
     return startTvScreen();
   }
   try {
-    // The kids' challenges and code only for the kids class (or both): nothing more to load for an adult.
-    await Promise.all([loadContent(), syncKids()]);
+    // The kids' challenges and adaptive cues only when picked: nothing extra loaded on ordinary visits.
+    const load = [loadContent(), syncKids()];
+    if (accessibilityProfile()) load.push(loadAdaptiveFeature().catch(() => null));
+    await Promise.all(load);
   } catch (error) {
     $('main').innerHTML = html`<p class="intro" role="alert">${t('loadFailed')}</p>`;
     throw error;

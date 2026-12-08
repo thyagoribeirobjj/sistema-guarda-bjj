@@ -252,20 +252,25 @@ await step('marks made before signing in are added to the account on the first s
   assert.ok(account.seenWeek, 'the class of the week this browser noted is saved to the account');
 });
 
-await step('language, theme, favorite, progress, belt and a note are saved to the account', async () => {
+await step('language, theme, favorite, progress, belt and a note are saved to the account (accessibility stays browser-only)', async () => {
   await student.locator('[data-lang="pt"]').first().click();
   await student.locator('#account').click();
   await student.locator('[data-theme-choice="royal"]').click();
   await student.locator('[data-belt-choice="blue"]').click();
+  await student.locator('[data-accessibility-choice="ak"]').click();
   await student.keyboard.press('Escape');
   await openTechnique(student, second);
+  await student.locator('#panel .adapt-note').waitFor();
+  assert.equal(await student.locator('#panel [data-accessible-view="accessible"]').getAttribute('aria-pressed'), 'true');
   await student.locator(`[data-favorite="${second}"]`).click();
   await student.locator(`[data-progress="${second}:done"]`).click();
   await student.locator('#noteBox').fill(noteText);
-  await until(async () => {
+  const savedAccount = await until(async () => {
     const user = await stored(`users/${uid.student}`);
-    return user.language === 'pt' && user.theme === 'royal' && user.belt === 'blue' && user.favorites.includes(second) && user.progress[second] === 'done';
+    return user.language === 'pt' && user.theme === 'royal' && user.belt === 'blue' && user.favorites.includes(second) && user.progress[second] === 'done' && user;
   }, 'the account has the language, theme, belt, favorite and progress');
+  assert.equal('accessibility' in savedAccount, false, 'accessibility choice is NEVER saved to users/{uid}');
+  assert.equal(await student.evaluate(() => localStorage.getItem('sg-accessibility')), 'ak');
   const notes = await until(async () => {
     const saved = await stored(`users/${uid.student}/private/notes`);
     return saved?.notes?.[second] && saved;
@@ -1175,6 +1180,7 @@ await step('"Delete my data" deletes the account\'s settings, notes and sign-in 
   const kept = await student.evaluate(() => JSON.parse(localStorage.getItem('sg-settings')));
   assert.deepEqual(kept.favorites, []);
   assert.deepEqual(kept.progress, {});
+  assert.equal(await student.evaluate(() => localStorage.getItem('sg-accessibility')), null, 'Delete my data also clears browser-only accessibility choice');
   const lookup = await fetch(`${authEmulator}/identitytoolkit.googleapis.com/v1/projects/${project}/accounts:lookup`, {
     method: 'POST', headers: { ...owner, 'Content-Type': 'application/json' }, body: JSON.stringify({ localId: [uid.student] }),
   });

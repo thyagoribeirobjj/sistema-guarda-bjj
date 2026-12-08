@@ -1,9 +1,10 @@
-// Loads optional features on demand so ordinary adult visits never download coach, TV, kids or privacy code.
-export const features = { coach: null, kids: null, privacy: null };
+// Loads optional features on demand so ordinary adult visits never download coach, TV, kids, adaptive or privacy code.
+export const features = { coach: null, kids: null, privacy: null, adaptive: null };
 
 let coachLoading = null;
 let kidsLoading = null;
 let privacyLoading = null;
+let adaptiveLoading = null;
 
 export function loadCoachTools() {
   coachLoading ||= Promise.all([
@@ -38,4 +39,16 @@ export function loadPrivacyFeature() {
     throw error;
   });
   return privacyLoading;
+}
+
+export function loadAdaptiveFeature() {
+  adaptiveLoading ||= import('./adaptive.js').then(async (adaptive) => {
+    await adaptive.loadAdaptive();
+    features.adaptive = adaptive;
+    return adaptive;
+  }).catch((error) => {
+    adaptiveLoading = null;
+    throw error;
+  });
+  return adaptiveLoading;
 }
