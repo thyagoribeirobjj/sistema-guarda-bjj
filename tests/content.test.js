@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { upToBelt } from '../js/content.js';
+import { upToBelt, accessibilityProfiles } from '../js/content.js';
 import { gameProblems, clockGame, gameLength, lessonItems, lessonItemsLimit } from '../js/game-clock.js';
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../data/${name}`, import.meta.url), 'utf8'));
@@ -152,4 +152,34 @@ test('schedule: anchor is a Monday and every week is bilingual with unique, vali
     }
   });
   for (const [key] of modules) assert.ok(coveredModules.has(key), `schedule covers module ${key}`);
+});
+
+// ---- accessibility adaptation notes (data/adaptive.json) ----
+const adaptive = read('adaptive.json');
+
+test('adaptive: defaults, families and every technique have bilingual notes for all 4 unilateral profiles', () => {
+  for (const profile of accessibilityProfiles) {
+    assert.ok(bothLanguages(adaptive.defaults?.[profile]), `default ${profile}`);
+  }
+  for (const [name, family] of Object.entries(adaptive.families || {})) {
+    for (const profile of accessibilityProfiles) {
+      assert.ok(bothLanguages(family?.[profile]), `family ${name}.${profile}`);
+    }
+  }
+  const adaptiveIds = Object.keys(adaptive.techniques || {});
+  assert.equal(adaptiveIds.length, techniqueIds.size, 'same technique count as curriculum');
+  for (const id of techniqueIds) {
+    const entry = adaptive.techniques[id];
+    assert.ok(entry, `missing adaptive entry for ${id}`);
+    if (typeof entry === 'string') {
+      assert.ok(adaptive.families?.[entry], `${id} points at unknown family ${entry}`);
+    } else {
+      for (const profile of accessibilityProfiles) {
+        assert.ok(bothLanguages(entry?.[profile]), `${id}.${profile}`);
+      }
+    }
+  }
+  for (const id of adaptiveIds) {
+    assert.ok(techniqueIds.has(id), `adaptive entry for unknown technique ${id}`);
+  }
 });

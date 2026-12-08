@@ -1,0 +1,1109 @@
+{
+  "version": 1,
+  "defaults": {
+    "ak": {
+      "pt": "Use o quadril, a perna inteira e pegadas firmes para criar base e alavanca sem depender de dois pés no tatame.",
+      "en": "Use your hips, intact leg, and strong grips to build base and leverage without relying on two feet on the mat."
+    },
+    "bk": {
+      "pt": "Use o pé inteiro para impulsionar ou enganchar e o joelho do outro lado como cunha e escudo de controle.",
+      "en": "Use your intact foot to drive or hook, and use your other knee as a wedge and frame for control."
+    },
+    "ae": {
+      "pt": "Compense a falta da segunda pegada com pressão de cabeça, peso de ombro, pernas ativas e o braço inteiro bem conectado.",
+      "en": "Replace the second grip with head position, shoulder pressure, active legs, and a tightly connected intact arm."
+    },
+    "be": {
+      "pt": "Use a dobra do cotovelo e o antebraço residual como gancho e alavanca enquanto a mão inteira controla a pegada principal.",
+      "en": "Use your elbow crook and residual forearm as a hook and frame while your intact hand controls the primary grip."
+    }
+  },
+  "families": {
+    "breakfall_back_side": {
+      "ak": {
+        "pt": "Comece sentado ou agachado baixo sobre o quadril inteiro; absorva o impacto na parte alta das costas, mantendo o coto longe do tatame.",
+        "en": "Start seated or low on your intact hip; absorb the landing across your upper back while keeping your residual thigh clear of the mat."
+      },
+      "bk": {
+        "pt": "Comece baixo ou sentado quando precisar; absorva a queda no alto das costas e recolha a canela residual para não bater a ponta no tatame.",
+        "en": "Start low or seated as needed; absorb the fall across your upper back and keep your residual shin tucked clear of impact."
+      },
+      "ae": {
+        "pt": "Queixo bem colado no peito e bata no tatame com o braço inteiro; se cair para o outro lado, distribua o impacto pelas costas e ombro sem tentar apoiar o braço.",
+        "en": "Tuck your chin tightly and slap the mat with your intact arm; when falling to the other side, spread the landing across your upper back without reaching out."
+      },
+      "be": {
+        "pt": "Bata forte no tatame com a mão inteira e mantenha o antebraço residual recolhido junto ao tronco para dissipar o impacto com segurança.",
+        "en": "Slap the mat cleanly with your intact hand and keep your residual forearm tucked to your ribs so your upper back absorbs the landing safely."
+      }
+    },
+    "breakfall_forward_roll": {
+      "ak": {
+        "pt": "Inicie o rolamento ajoelhado sobre o joelho inteiro ou sentado; passe diagonalmente sobre o ombro e termine em base sentada firme.",
+        "en": "Start the roll from a low kneel on your intact knee or seated; roll diagonally across the shoulder line and finish in a solid seated base."
+      },
+      "bk": {
+        "pt": "Entre baixo com o joelho no tatame ou a partir do pé inteiro; role pelo ombro em diagonal mantendo a canela residual recolhida.",
+        "en": "Enter low from the knee or off your intact foot; roll diagonally across your shoulder with your residual shin tucked in."
+      },
+      "ae": {
+        "pt": "Role sobre o ombro do braço inteiro para guiar o arco com a mão; ao treinar o outro lado, entre baixo com o queixo bem recolhido e role pela escápula.",
+        "en": "Lead the roll over your intact arm shoulder to guide the arc; on the other side, enter low with your chin tucked and roll smoothly across your shoulder blade."
+      },
+      "be": {
+        "pt": "Guie o rolamento em arco com a mão inteira ou curve o antebraço residual junto ao ombro sem cravar a ponta no tatame.",
+        "en": "Guide the curved roll with your intact hand, or tuck your residual forearm tightly along the shoulder arc without planting its end into the mat."
+      }
+    },
+    "stand_self_defense": {
+      "ak": {
+        "pt": "Treine a defesa em base sentada, ajoelhada ou em clinch curto usando a perna inteira como apoio principal; feche a distância em vez de recuar passo a passo.",
+        "en": "Drill the defense from a seated, kneeling, or tight clinch base anchored on your intact leg; close distance rather than stepping backward."
+      },
+      "bk": {
+        "pt": "Mantenha o peso sobre a perna inteira e encurte a distância com clinch firme em vez de passos longos; proteja o joelho residual nas mudanças de nível.",
+        "en": "Keep your weight stacked over your intact leg and close into a tight clinch instead of long backsteps; protect your residual knee on level changes."
+      },
+      "ae": {
+        "pt": "Lidere com a cabeça, o ombro e o braço inteiro para fechar a distância e controlar o pescoço ou o pulso do parceiro sem depender de duas mãos.",
+        "en": "Lead with head position, shoulder pressure, and your intact arm to close distance and control your partner’s wrist or neck without needing two hands."
+      },
+      "be": {
+        "pt": "Proteja a cabeça e enlace o braço ou o pescoço do parceiro na dobra do cotovelo enquanto a mão inteira controla o pulso ou a gola.",
+        "en": "Shield your head and hook your partner’s arm or neck in your elbow crook while your intact hand controls the wrist or collar."
+      }
+    },
+    "stand_bearhug_headlock": {
+      "ak": {
+        "pt": "Baixe o quadril imediatamente sobre a perna inteira, gire o tronco para aliviar a pressão e leve o parceiro para o chão sobre o seu quadril.",
+        "en": "Drop your hips immediately over your intact leg, turn your torso to relieve the squeeze, and bring your partner down onto your hips."
+      },
+      "bk": {
+        "pt": "Abaixe a base carregando o peso no pé inteiro e use o joelho do outro lado atrás da perna do parceiro para quebrar o equilíbrio.",
+        "en": "Lower your base onto your intact foot and wedge your other knee behind your partner’s leg to break their balance."
+      },
+      "ae": {
+        "pt": "Use o queixo, a cabeça e o ombro para abrir espaço no pescoço enquanto o braço inteiro busca a cintura, o joelho ou o pulso que aperta.",
+        "en": "Use your chin, head, and shoulder to clear space around your neck while your intact arm attacks the waist, knee, or squeezing wrist."
+      },
+      "be": {
+        "pt": "Enfie o antebraço residual como cunha no quadril ou na linha do pescoço para aliviar o aperto enquanto a mão inteira quebra a pegada.",
+        "en": "Wedge your residual forearm against your partner’s hip or neck line to relieve the squeeze while your intact hand breaks their grip."
+      }
+    },
+    "ground_self_defense": {
+      "ak": {
+        "pt": "Mantenha a perna inteira entre você e o parceiro para controlar a distância; apoie a mão oposta no tatame para girar o quadril e levantar ou fechar a guarda.",
+        "en": "Keep your intact leg between you and your partner to manage distance; post the opposite hand on the mat to pivot your hips and stay facing them."
+      },
+      "bk": {
+        "pt": "Use o pé inteiro no quadril ou joelho do parceiro para manter a distância e o joelho do outro lado recolhido como escudo de proteção.",
+        "en": "Keep your intact foot active on your partner’s hip or knee to control range while keeping your other knee tucked tight as a defensive shield."
+      },
+      "ae": {
+        "pt": "Proteja o rosto com o ombro residual e o braço inteiro, usando as duas pernas ativas para controlar a distância e desequilibrar o parceiro.",
+        "en": "Protect your face with your residual shoulder and intact arm while both active legs manage distance and off-balance your partner."
+      },
+      "be": {
+        "pt": "Use o antebraço residual como escudo na linha do rosto e a mão inteira para controlar o pulso ou o calcanhar do parceiro.",
+        "en": "Keep your residual forearm up as a tight shield protecting your head while your intact hand controls your partner’s wrist or ankle."
+      }
+    },
+    "takedown_throw": {
+      "ak": {
+        "pt": "Prefira entradas baixas a partir da guarda sentada, ajoelhada ou puxada direta de guarda em vez de giros em um pé só; desequilibre primeiro com as pegadas.",
+        "en": "Favor low entries from a seated, kneeling, or direct guard-pull position instead of single-leg standing pivots; off-balance with your grips first."
+      },
+      "bk": {
+        "pt": "Use a perna inteira como base de giro e encurte a distância com clinch de tronco; substitua varridas fundas do lado menor por bloqueio de joelho ou entrada de cintura.",
+        "en": "Pivot on your intact leg and close into an upper-body clinch; replace deep foot sweeps on the shorter side with a knee block or body lock."
+      },
+      "ae": {
+        "pt": "Coloque o braço inteiro fundo na gola ou nas costas e cole a cabeça no peito do parceiro para gerar desequilíbrio com o quadril, sem depender de duas mangas.",
+        "en": "Take a deep collar or back grip with your intact arm and glue your head to your partner’s chest to drive off-balance from your hips instead of two sleeves."
+      },
+      "be": {
+        "pt": "Enlace o cotovelo, a axila ou a cintura do parceiro com a dobra do cotovelo enquanto a mão inteira puxa a gola ou a manga para completar o giro.",
+        "en": "Hook your partner’s elbow, underhook, or waist in your elbow crook while your intact hand pulls the collar or sleeve through the throw."
+      }
+    },
+    "takedown_shoot": {
+      "ak": {
+        "pt": "Entre baixo partindo do joelho inteiro ou sentado (puxando o tornozelo ou abraçando o quadril) e suba a pressão com o peito em vez de dar passo em pé.",
+        "en": "Enter low off your intact knee or from seated (snatching the ankle or closing to the hip) and drive through with chest pressure instead of a standing penetration step."
+      },
+      "bk": {
+        "pt": "Abaixe o nível sobre o pé inteiro e feche rápido nas pernas com a cabeça bem colada ao quadril; finalize girando o ângulo em vez de ajoelhar duro no lado menor.",
+        "en": "Change levels off your intact foot and close tightly on the legs with your head glued to the hip; finish by cutting the angle rather than dropping hard onto the residual shin."
+      },
+      "ae": {
+        "pt": "Coloque a cabeça firme no peito ou no quadril do parceiro para substituir o segundo braço; enlace a perna com o braço inteiro e finalize correndo o ângulo.",
+        "en": "Drive your head firmly into your partner’s chest or hip to act as your second frame; wrap the leg with your intact arm and finish by running the angle."
+      },
+      "be": {
+        "pt": "Enlace atrás do joelho ou da coxa com a dobra do cotovelo e feche o abraço com a mão inteira, mantendo os cotovelos fechados junto ao tronco.",
+        "en": "Scoop behind your partner’s knee or thigh with your elbow crook and lock tight with your intact hand, keeping your elbows pinched to your ribs."
+      }
+    },
+    "takedown_guard_pull": {
+      "ak": {
+        "pt": "Estabeleça pegada firme na gola e na manga antes de sentar; coloque o pé inteiro no quadril do parceiro e guie o peso dele para dentro da sua guarda aberta ou meia.",
+        "en": "Establish solid collar and sleeve grips before sitting; plant your intact foot on your partner’s hip and guide their weight straight into your open or half guard."
+      },
+      "bk": {
+        "pt": "Apoie o pé inteiro no quadril do parceiro ao sentar e use o joelho do outro lado imediatamente como escudo contra a coxa dele.",
+        "en": "Plant your intact foot on your partner’s hip as you sit and bring your other knee immediately inside as a shield against their thigh."
+      },
+      "ae": {
+        "pt": "Segure firme na gola cruzada ou na manga com a mão inteira antes de sentar e use as duas pernas imediatamente nos quadris para controlar a distância.",
+        "en": "Lock a committed cross-collar or sleeve grip with your intact hand before sitting, then bring both feet straight onto your partner’s hips to control distance."
+      },
+      "be": {
+        "pt": "Prenda a manga ou a gola com a mão inteira e enlace o braço oposto na dobra do cotovelo ao sentar, puxando o parceiro direto para os seus quadris.",
+        "en": "Hold the collar or sleeve with your intact hand and trap the opposite arm in your elbow crook as you sit, pulling your partner straight onto your hips."
+      }
+    },
+    "guard_closed_basics": {
+      "ak": {
+        "pt": "Em vez de fechar os tornozelos nas costas, mantenha a perna inteira pesada nas costas ou no quadril do parceiro e controle a postura dele com pegadas firmes de gola e manga.",
+        "en": "Instead of crossing ankles behind the back, keep your intact leg clamped high across your partner’s back or hip while breaking posture with strong collar and sleeve grips."
+      },
+      "bk": {
+        "pt": "Envolva a cintura com a perna inteira e encaixe o joelho do lado menor como cunha na coxa ou no quadril do parceiro para impedir que ele se afaste.",
+        "en": "Wrap the waist with your intact leg and wedge your shorter knee tightly against your partner’s thigh or hip so they cannot back out."
+      },
+      "ae": {
+        "pt": "Use a mão inteira na gola cruzada ou no pulso do mesmo lado e puxe com as duas pernas e o ângulo de quadril para quebrar a postura do parceiro.",
+        "en": "Anchor your intact hand deep on the cross collar or sleeve and pull with both legs and hip angles to break your partner’s posture."
+      },
+      "be": {
+        "pt": "Prenda a manga ou a nuca do parceiro na dobra do cotovelo enquanto a mão inteira domina a gola ou o pulso oposto para manter a postura dele quebrada.",
+        "en": "Hook your partner’s sleeve or neck in your elbow crook while your intact hand controls the collar or opposite wrist to keep their posture broken."
+      }
+    },
+    "guard_half": {
+      "ak": {
+        "pt": "Enlace a perna do parceiro com a sua perna inteira ou sente sobre o quadril inteiro com esgrima funda, mantendo o peito colado para impedir que ele achate suas costas.",
+        "en": "Trap your partner’s leg with your intact leg or sit up on your intact hip with a deep underhook, staying glued chest-to-hip so they cannot flatten you."
+      },
+      "bk": {
+        "pt": "Use o joelho do lado menor como escudo firme no peito ou no quadril do parceiro enquanto a perna inteira faz o gancho por dentro da perna presa.",
+        "en": "Use your shorter knee as a crisp knee shield across your partner’s chest or hip while your intact leg hooks and controls their trapped leg."
+      },
+      "ae": {
+        "pt": "Busque a esgrima (underhook) ou a lapela com o braço inteiro e cole a cabeça no peito ou no quadril do parceiro para manter a posição no lado.",
+        "en": "Win the underhook or lapel grip with your intact arm and glue your head tight to your partner’s chest or hip to stay off your flat back."
+      },
+      "be": {
+        "pt": "Use o antebraço residual como armação sólida no pescoço ou ombro do parceiro enquanto a mão inteira conquista a esgrima ou o tornozelo distante.",
+        "en": "Frame solidly across your partner’s shoulder or neck with your residual forearm while your intact hand secures the underhook or far ankle."
+      }
+    },
+    "guard_open": {
+      "ak": {
+        "pt": "Mantenha o pé inteiro sempre conectado ao quadril, bíceps ou gancho do parceiro e use pegadas de gola, manga ou lapela para criar o segundo ponto de contato.",
+        "en": "Keep your intact foot continuously connected to your partner’s hip, biceps, or inside hook while collar, sleeve, or lapel grips provide your second point of control."
+      },
+      "bk": {
+        "pt": "Faça o gancho principal com o pé inteiro e use o joelho do outro lado como cunha ativa no quadril ou na coxa do parceiro para manter a distância.",
+        "en": "Set your primary hook with your intact foot and keep your other knee wedged against your partner’s hip or thigh to manage distance."
+      },
+      "ae": {
+        "pt": "Controle a distância com as duas pernas ativas e o ângulo de quadril, usando a mão inteira na gola ou na manga mais perigosa para impedir a passagem.",
+        "en": "Manage distance with both active legs and sharp hip angles while your intact hand anchors the collar or primary sleeve to stop the pass."
+      },
+      "be": {
+        "pt": "Prenda a manga ou a perna do parceiro na dobra do cotovelo enquanto a mão inteira controla a gola ou a manga oposta para manter os dois lados sob tensão.",
+        "en": "Trap your partner’s sleeve or leg in your elbow crook while your intact hand manages the collar or opposite sleeve to maintain tension on both sides."
+      }
+    },
+    "sweep_bottom": {
+      "ak": {
+        "pt": "Use a perna inteira como gancho ou trava de quadril e combine giro de quadril com pegadas fortes no tronco para tirar a base do parceiro sem precisar de dois pés.",
+        "en": "Use your intact leg as your hook or hip clamp and pair a sharp hip angle with strong upper-body grips to take away your partner’s base without needing two feet."
+      },
+      "bk": {
+        "pt": "Impulsione ou enganche com o pé inteiro enquanto o joelho do outro lado empurra o quadril ou a coxa do parceiro na direção da raspagem.",
+        "en": "Drive or hook with your intact foot while your other knee wedges against your partner’s thigh or hip to tip them over."
+      },
+      "ae": {
+        "pt": "Crie o desequilíbrio primeiro com as pernas e o quadril; use a mão inteira para travar o apoio do lado para onde você raspa (manga, gola ou tornozelo).",
+        "en": "Create off-balance first with both legs and your hips, using your intact hand to take away your partner’s posting side (sleeve, collar, or ankle)."
+      },
+      "be": {
+        "pt": "Enlace o braço ou a perna de apoio do parceiro na dobra do cotovelo para matar a base dele enquanto a mão inteira conduz o giro da raspagem.",
+        "en": "Trap your partner’s posting arm or leg in your elbow crook to remove their base while your intact hand steers the sweep."
+      }
+    },
+    "sweep_butterfly_hook": {
+      "ak": {
+        "pt": "Sente sobre o quadril inteiro com o pé inteiro bem encaixado como gancho interno; feche a esgrima ou o overhook e caia para o lado do gancho elevando o parceiro.",
+        "en": "Sit tall on your intact hip with your intact foot set as a strong inside hook; lock an underhook or overhook and fall to your shoulder while elevating."
+      },
+      "bk": {
+        "pt": "Use o pé inteiro como gancho principal de elevação e o joelho do outro lado como ponto de apoio no tatame ou cunha contra a coxa do parceiro.",
+        "en": "Use your intact foot as your lifting hook while your other knee posts on the mat or wedges against your partner’s thigh to steer the roll."
+      },
+      "ae": {
+        "pt": "Cole a cabeça sob o queixo do parceiro e prenda o braço de apoio dele com o seu braço inteiro (overhook ou esgrima) para elevar com os dois ganchos.",
+        "en": "Keep your head tight under your partner’s chin and trap their posting arm with your intact arm (overhook or underhook) so both hooks elevate cleanly."
+      },
+      "be": {
+        "pt": "Prenda o braço de apoio do parceiro no overhook com a dobra do cotovelo enquanto a mão inteira domina o cinto ou o ombro oposto para guiar a queda.",
+        "en": "Clamp your partner’s posting arm in an overhook with your elbow crook while your intact hand grips their belt or far shoulder to steer the sweep."
+      }
+    },
+    "sweep_tripod_ankle": {
+      "ak": {
+        "pt": "Apoie o pé inteiro no quadril do parceiro e segure os dois tornozelos com as mãos (ou um tornozelo e uma manga) para derrubar para trás e subir rápido em base.",
+        "en": "Plant your intact foot solidly on your partner’s hip and control both ankles with your hands (or one ankle and one sleeve) to knock them back and come straight up."
+      },
+      "bk": {
+        "pt": "Use o pé inteiro atrás do joelho ou no quadril e empurre o outro quadril com o joelho residual enquanto a mão trava o tornozelo de apoio.",
+        "en": "Hook behind the knee or post on the hip with your intact foot while wedging the opposite hip with your shorter knee as your hand controls the ankle."
+      },
+      "ae": {
+        "pt": "Segure o tornozelo do parceiro com a mão inteira enquanto o pé do mesmo lado empurra o quadril e o outro engancha atrás do joelho para derrubar para trás.",
+        "en": "Cup your partner’s ankle with your intact hand while one foot pushes the hip and the other hooks behind the knee to tip them backward."
+      },
+      "be": {
+        "pt": "Enlace o tornozelo do parceiro na dobra do cotovelo ou segure com a mão inteira enquanto os pés no quadril e atrás do joelho criam o empurra-e-puxa.",
+        "en": "Cup the ankle with your intact hand or hook it in your elbow crook while your feet on the hip and behind the knee create the push-pull off-balance."
+      }
+    },
+    "sub_armbar_bottom": {
+      "ak": {
+        "pt": "Passe a perna inteira bem pesada sobre o rosto ou pescoço do parceiro, feche o quadril colado ao ombro dele e finalize controlando o pulso com as duas mãos.",
+        "en": "Clamp your intact leg heavy across your partner’s face or neck, keep your hips glued tightly to their shoulder, and finish with both hands controlling the wrist."
+      },
+      "bk": {
+        "pt": "Passe a perna inteira por cima da cabeça e feche o joelho do lado menor bem justo atrás da axila do parceiro para impedir que ele tire o cotovelo.",
+        "en": "Throw your intact leg across the face and pinch your shorter knee tightly behind your partner’s armpit so they cannot slip their elbow free."
+      },
+      "ae": {
+        "pt": "Abrace o pulso do parceiro bem colado ao peito com o braço inteiro, aperte forte os dois joelhos juntos e finalize elevando o quadril em vez de puxar com duas mãos.",
+        "en": "Hug your partner’s wrist tightly to your chest with your intact arm, pinch both knees hard, and finish by bridging your hips rather than pulling with two hands."
+      },
+      "be": {
+        "pt": "Prenda o pulso do parceiro na dobra do cotovelo contra o peito, reforce com a mão inteira e aperte os joelhos ao elevar o quadril.",
+        "en": "Pin your partner’s wrist deep in your elbow crook against your chest, reinforce with your intact hand, and pinch your knees as you lift your hips."
+      }
+    },
+    "sub_triangle": {
+      "ak": {
+        "pt": "Em vez de tentar fechar o cadeado com os tornozelos, use a perna inteira cruzada no pescoço para cortar o ângulo e transicione direto para o armlock, estrangulamento de gola ou raspagem.",
+        "en": "Instead of hunting a figure-four ankle lock, use your intact leg across the neck to cut a sharp angle and flow straight into an armbar, collar choke, or sweep."
+      },
+      "bk": {
+        "pt": "Corte bem o ângulo de 90 graus para a perna inteira morder o pescoço enquanto o joelho do lado menor aperta o ombro do parceiro para dentro — ou gire direto para o armlock.",
+        "en": "Cut a sharp 90-degree angle so your intact leg bites across the neck while your shorter knee drives your partner’s shoulder inward — or pivot straight to the armbar."
+      },
+      "ae": {
+        "pt": "Puxe a cabeça do parceiro com a mão inteira enquanto corta o ângulo forte com o quadril; finalize apertando as coxas e puxando os dois calcanhares para baixo.",
+        "en": "Pull your partner’s head down with your intact hand as you cut the angle with your hips; finish by squeezing your thighs and curling both heels."
+      },
+      "be": {
+        "pt": "Use o antebraço residual para manter o braço preso do parceiro cruzado na linha central enquanto a mão inteira segura a canela para ajustar e fechar o triângulo.",
+        "en": "Keep your partner’s trapped arm pinned across the centerline with your residual forearm while your intact hand grabs your shin to lock and tighten the triangle."
+      }
+    },
+    "sub_kimura_bottom": {
+      "ak": {
+        "pt": "Sente sobre o quadril inteiro para alcançar o ombro do parceiro e use a perna inteira pesada nas costas dele para impedir que gire e escape.",
+        "en": "Sit up onto your intact hip to clear your partner’s shoulder and clamp your intact leg heavy across their back so they cannot roll free."
+      },
+      "bk": {
+        "pt": "Apoie a perna inteira alta nas costas do parceiro e use o joelho do lado menor colado ao quadril dele para travar a fuga ao girar o ombro.",
+        "en": "Clamp your intact leg high across your partner’s back and wedge your shorter knee tightly against their hip as you rotate the shoulder."
+      },
+      "ae": {
+        "pt": "Em vez da pegada de mão com mão, prenda o braço do parceiro contra o tronco com o braço inteiro e gire para a raspagem hip-bump ou guilhotina/omoplata com as pernas.",
+        "en": "Instead of a two-hand figure-four, clamp your partner’s arm tightly with your intact arm and transition directly to a hip-bump sweep or leg-driven omoplata."
+      },
+      "be": {
+        "pt": "Segure o pulso do parceiro com a mão inteira e passe o antebraço residual por cima do braço dele para travar a alavanca contra o seu próprio pulso.",
+        "en": "Grip your partner’s wrist with your intact hand and drape your residual forearm over their upper arm to brace the shoulder rotation cleanly."
+      }
+    },
+    "sub_guillotine": {
+      "ak": {
+        "pt": "Feche o tronco bem curvado sobre o pescoço do parceiro e use a perna inteira alta nas costas ou no quadril dele para impedir que salte para o lado oposto.",
+        "en": "Crunch tightly over your partner’s neck and keep your intact leg clamped high across their back or hip so they cannot hop to the far side."
+      },
+      "bk": {
+        "pt": "Trave o quadril do parceiro com a perna inteira por fora e encaixe o joelho do lado menor na barriga dele para criar alavanca de finalização.",
+        "en": "Clamp your partner’s hip with your intact leg while wedging your shorter knee across their midsection to stop them passing and finish the choke."
+      },
+      "ae": {
+        "pt": "Envolva o pescoço bem fundo com o braço inteiro (estilo high-elbow ou pegada na gola) e use o peso do peito, o ombro residual e as pernas altas para fechar o espaço.",
+        "en": "Wrap deep around the neck with your intact arm (high-elbow or collar-grip style) and close off the space with chest pressure, your residual shoulder, and high legs."
+      },
+      "be": {
+        "pt": "Envolva o pescoço com o braço inteiro e feche a alavanca apoiando o antebraço residual atrás do seu próprio pulso ou contra as costas do parceiro.",
+        "en": "Wrap the neck deeply with your intact arm and lock the squeeze by bracing your residual forearm against your own wrist or behind your partner’s shoulder."
+      }
+    },
+    "sub_choke_collar_bottom": {
+      "ak": {
+        "pt": "Mantenha a postura do parceiro baixa com a perna inteira pesada nas costas dele e use os cotovelos fechados junto às costelas para finalizar sem perder o ângulo.",
+        "en": "Keep your partner’s posture broken with your intact leg heavy across their back and pull your elbows tightly to your ribs to finish without losing the angle."
+      },
+      "bk": {
+        "pt": "Segure o parceiro perto com a perna inteira nas costas e o joelho do lado menor encaixado no quadril dele enquanto aprofunda as pegadas na gola.",
+        "en": "Keep your partner anchored with your intact leg across their back and your shorter knee wedged on their hip as you deepen the collar grips."
+      },
+      "ae": {
+        "pt": "Entre fundo na gola cruzada com a mão inteira e use o ângulo das pernas (guarda alta ou perna no ombro) para impedir o recuo enquanto o ombro residual fecha o outro lado do pescoço.",
+        "en": "Feed deep into the cross collar with your intact hand and use high-leg pressure to keep your partner pulled in while your residual shoulder blocks the opposite side of their neck."
+      },
+      "be": {
+        "pt": "Aprofunde a primeira mão na gola com a mão inteira e pressione o outro lado do pescoço com o antebraço residual bem firme (estilo amassa-pão) ao puxar os cotovelos.",
+        "en": "Feed deep into the collar with your intact hand and drive your residual forearm solidly across the opposite side of the neck as you pull your elbows in."
+      }
+    },
+    "sub_leglock_bottom": {
+      "ak": {
+        "pt": "Prenda a perna atacada firme no quadril com a perna inteira cruzada sobre a coxa ou o abdômen do parceiro; controle o pé com as duas mãos e arqueie o quadril no lado certo.",
+        "en": "Pin the attacked leg tightly with your intact leg clamped over your partner’s thigh or hip; secure the ankle with both hands and bridge your hips cleanly."
+      },
+      "bk": {
+        "pt": "Use o pé inteiro firme no quadril do parceiro e aperte o joelho do lado menor atrás da coxa dele para imobilizar o joelho antes de finalizar.",
+        "en": "Plant your intact foot firmly on your partner’s hip and pinch your shorter knee tightly behind their thigh to immobilize the knee before finishing."
+      },
+      "ae": {
+        "pt": "Trave o tornozelo bem fundo na axila do braço inteiro e aperte forte os dois joelhos em volta da perna do parceiro; finalize girando o tronco e estendendo o quadril.",
+        "en": "Pin the ankle tightly under your intact arm and clamp both knees hard around your partner’s thigh; finish by rotating your torso and extending your hips."
+      },
+      "be": {
+        "pt": "Prenda o calcanhar ou o tendão na dobra do cotovelo contra as costelas e feche a pegada com a mão inteira enquanto os joelhos mantêm a perna imobilizada.",
+        "en": "Trap the ankle in your elbow crook tight to your ribs and lock over it with your intact hand while your knees keep your partner’s leg pinned."
+      }
+    },
+    "escape_upa": {
+      "ak": {
+        "pt": "Trave o braço de apoio do parceiro bem colado ao peito, plante o pé inteiro perto do glúteo e dê uma barrigada explosiva girando os ombros para completar a inversão.",
+        "en": "Lock your partner’s posting arm tight to your chest, plant your intact foot close to your hips, and bridge explosively while turning your shoulders to finish the roll."
+      },
+      "bk": {
+        "pt": "Impulsione a barrigada com o pé inteiro bem plantado e bloqueie o joelho ou a perna do parceiro com o lado menor para que ele não abra a base.",
+        "en": "Drive the bridge from your planted intact foot while wedging your shorter knee against your partner’s leg so they cannot base out."
+      },
+      "ae": {
+        "pt": "Prenda o braço de apoio do parceiro no lado do seu braço inteiro (ou abrace a cabeça e o ombro bem justo) antes de dar a barrigada para esse lado travado.",
+        "en": "Trap your partner’s posting arm on your intact-arm side (or clamp tightly with your head and shoulder) before bridging straight toward that trapped side."
+      },
+      "be": {
+        "pt": "Enlace o cotovelo do parceiro na dobra do cotovelo e segure o pulso dele com a mão inteira para que o braço fique preso durante toda a barrigada.",
+        "en": "Hook your partner’s elbow in your elbow crook and pin their wrist with your intact hand so their post stays trapped through the bridge."
+      }
+    },
+    "escape_shrimp_frame": {
+      "ak": {
+        "pt": "Plante o pé inteiro no tatame para gerar toda a fuga de quadril; crie armações firmes com os braços e encaixe o joelho inteiro entre você e o parceiro para repor a guarda.",
+        "en": "Plant your intact foot solidly to power the hip escape; build tight arm frames and thread your intact knee between you and your partner to recover guard."
+      },
+      "bk": {
+        "pt": "Empurre o tatame com o pé inteiro na fuga de quadril e aproveite o joelho do lado menor para entrar mais rápido como escudo no espaço aberto.",
+        "en": "Push off your intact foot to power the shrimp and shoot your shorter knee straight into the space as an early defensive frame."
+      },
+      "ae": {
+        "pt": "Mantenha o braço inteiro como armação sólida no pescoço ou quadril do parceiro, encolha o ombro residual junto às costelas e use as duas pernas para fugir o quadril.",
+        "en": "Keep your intact forearm framed solidly across your partner’s throat or hip, tuck your residual shoulder tight to your ribs, and drive the hip escape with both legs."
+      },
+      "be": {
+        "pt": "Apoie o antebraço residual como armação rígida no quadril ou no pescoço do parceiro enquanto a mão inteira controla o pulso ou a gola para abrir espaço.",
+        "en": "Post your residual forearm solidly as a frame on your partner’s hip or neck while your intact hand controls their wrist or collar to make space."
+      }
+    },
+    "escape_headlock_ground": {
+      "ak": {
+        "pt": "Arme o antebraço contra o pescoço do parceiro, plante o pé inteiro para fugir o quadril ou dar a barrigada e passe a perna inteira sobre a cabeça ou para dentro da meia-guarda.",
+        "en": "Frame your forearm against your partner’s neck, plant your intact foot to shrimp or bridge, and swing your intact leg over or inside to break the hold."
+      },
+      "bk": {
+        "pt": "Construa as armações no pescoço e use o pé inteiro para gerar o impulso de fuga de quadril enquanto o joelho do outro lado entra como cunha contra o tronco.",
+        "en": "Set your neck frames and drive off your intact foot to escape your hips while wedging your other knee inside against your partner’s torso."
+      },
+      "ae": {
+        "pt": "Coloque o braço inteiro bem firme na linha do pescoço ou do quadril para aliviar a pressão da gravata e caminhe os pés em direção ao parceiro para girar por cima.",
+        "en": "Wedge your intact arm solidly across your partner’s neck or hip to relieve headlock pressure and walk both feet in to bridge or take the back."
+      },
+      "be": {
+        "pt": "Empurre o queixo ou o pescoço do parceiro com o antebraço residual em armação firme enquanto a mão inteira controla o quadril ou a cintura para sair.",
+        "en": "Frame your residual forearm cleanly against your partner’s jaw or neck while your intact hand controls their hip or waist to turn out."
+      }
+    },
+    "escape_back_turtle": {
+      "ak": {
+        "pt": "Proteja o pescoço com as duas mãos primeiro, caia para o lado sem gancho ou do seu quadril inteiro e deslize as costas no tatame usando a perna inteira para vencer o gancho de baixo.",
+        "en": "Defend your neck with both hands first, drop your shoulders toward your intact-hip side, and slide your back to the mat while using your intact leg to clear the bottom hook."
+      },
+      "bk": {
+        "pt": "Defenda a mão que estrangula, leve os ombros ao tatame e use o pé inteiro para limpar o gancho de baixo enquanto o joelho residual fecha o espaço do quadril.",
+        "en": "Control the choking hand, put your shoulders on the mat, and clear the bottom hook with your intact foot while keeping your shorter knee tight to protect your hips."
+      },
+      "ae": {
+        "pt": "Use o braço inteiro para travar a mão que ataca o pescoço, cole o queixo no peito e use o giro rápido dos ombros e das pernas para colocar as costas no tatame.",
+        "en": "Use your intact arm to pin the choking hand, keep your chin glued down, and rely on shoulder rotation and active legs to get your back flat to the mat."
+      },
+      "be": {
+        "pt": "Use a mão inteira para puxar o pulso que estrangula e enfie o antebraço residual como cunha no quadril ou cotovelo do parceiro ao girar de frente para ele.",
+        "en": "Strip the choking hand with your intact hand and wedge your residual forearm against your partner’s hip or elbow as you turn in to face them."
+      }
+    },
+    "top_posture_open": {
+      "ak": {
+        "pt": "Mantenha a base baixa e larga sobre o joelho inteiro e as mãos no tronco ou quadril do parceiro; abra a guarda ajoelhado criando ângulo com o quadril em vez de ficar em pé.",
+        "en": "Keep a low, wide base anchored on your intact knee with both hands pinning your partner’s hips or torso; open the guard from the knees with hip angles rather than standing upright."
+      },
+      "bk": {
+        "pt": "Centralize o peso sobre a perna inteira atrás do quadril do parceiro e use o joelho do outro lado como cunha no meio para abrir os tornozelos dele.",
+        "en": "Stack your weight over your intact leg behind your partner’s hips and wedge your other knee into the centerline to pop their ankles open."
+      },
+      "ae": {
+        "pt": "Mantenha a coluna reta, a cabeça erguida e a mão inteira cravada no quadril ou esterno do parceiro enquanto projeta o ombro residual à frente para negar pegadas.",
+        "en": "Keep a straight spine, head up, and your intact hand pinning your partner’s hip or sternum while angling your residual shoulder forward to deny grips."
+      },
+      "be": {
+        "pt": "Pressione o quadril ou as costelas do parceiro com o antebraço residual enquanto a mão inteira controla a faixa, a lapela ou quebra a pegada dele.",
+        "en": "Pin your partner’s hip or ribs with your residual forearm while your intact hand controls their belt, lapel, or breaks their grip."
+      }
+    },
+    "top_pass_standing": {
+      "ak": {
+        "pt": "Converta a passagem em pressão baixa a partir do joelho inteiro (tripé baixo, over-under ou amasso de pernas), mantendo peso constante nas pernas do parceiro em vez de saltar em pé.",
+        "en": "Convert the pass into low-base pressure off your intact knee (tripod, over-under, or leg-pin drive), keeping heavy contact on your partner’s legs instead of hopping on one foot."
+      },
+      "bk": {
+        "pt": "Conduza o movimento a partir do pé inteiro em base baixa e use o joelho do lado menor para grampear a coxa do parceiro ao cortar o ângulo.",
+        "en": "Drive the pass from a low base on your intact foot and use your shorter knee to staple your partner’s thigh as you cut the angle."
+      },
+      "ae": {
+        "pt": "Controle a calça ou a gola com a mão inteira e use o peito, a cabeça e o quadril para matar a outra perna do parceiro durante a passagem.",
+        "en": "Control the pant leg or collar with your intact hand and pin your partner’s other leg with chest, head, and hip pressure as you clear the hips."
+      },
+      "be": {
+        "pt": "Prenda a perna ou o quadril do parceiro com o antebraço residual enquanto a mão inteira conduz a calça ou a gola para o lado oposto.",
+        "en": "Pin your partner’s shin or hip with your residual forearm while your intact hand directs the far pant leg or collar across."
+      }
+    },
+    "top_pass_pressure": {
+      "ak": {
+        "pt": "Mantenha o peito e a cabeça bem baixos sobre o quadril do parceiro, usando a perna inteira em base ativa atrás para empurrar e limpar o joelho dele.",
+        "en": "Keep your chest and head heavy over your partner’s hips, driving forward off your active intact leg to clear their knee line cleanly."
+      },
+      "bk": {
+        "pt": "Carregue o peso na cabeça e no ombro, impulsione com os dedos do pé inteiro e use o joelho do lado menor para grampear a coxa ou abrir a meia-guarda.",
+        "en": "Drop heavy shoulder and head pressure, drive off your intact toes, and use your shorter knee to staple the thigh or pry open half guard."
+      },
+      "ae": {
+        "pt": "Use pressão forte de ombro e cabeça colada ao quadril ou peito do parceiro enquanto o braço inteiro garante a esgrima (underhook) ou trava a perna de baixo.",
+        "en": "Lead with heavy head and shoulder pressure glued to your partner’s hip or chest while your intact arm secures the underhook or pins the bottom leg."
+      },
+      "be": {
+        "pt": "Abrace a coxa ou faça o crossface com o antebraço residual enquanto a mão inteira controla a calça, o quadril ou a esgrima para finalizar a passagem.",
+        "en": "Wrap the thigh or apply a heavy crossface with your residual forearm while your intact hand controls the pants, hip, or underhook to finish the pass."
+      }
+    },
+    "top_side_control": {
+      "ak": {
+        "pt": "Mantenha o quadril baixo e o peso todo no peito do parceiro, com o joelho inteiro ativo bloqueando o quadril dele para impedir a fuga.",
+        "en": "Keep your hips low and chest heavy across your partner’s torso, using your active intact knee to block their hip and shut down escapes."
+      },
+      "bk": {
+        "pt": "Distribua o peso peito com peito usando o pé inteiro vivo no tatame para empurrar e o joelho do lado menor colado ao quadril do parceiro.",
+        "en": "Settle heavy chest-to-chest with your intact toes live on the mat for drive and your shorter knee tucked tight against your partner’s hip."
+      },
+      "ae": {
+        "pt": "Ancore o controle com peso de peito, cabeça baixa e o braço inteiro fundo na esgrima ou no crossface, usando o joelho perto do quadril para bloquear o lado oposto.",
+        "en": "Anchor the pin with chest weight, low head position, and a deep crossface or underhook from your intact arm while your knee blocks the far hip."
+      },
+      "be": {
+        "pt": "Aplique pressão firme de crossface ou trava de quadril com o antebraço residual enquanto a mão inteira domina a gola, a esgrima ou o braço distante.",
+        "en": "Drive a heavy crossface or hip wedge with your residual forearm while your intact hand controls the collar, underhook, or far arm."
+      }
+    },
+    "top_kob": {
+      "ak": {
+        "pt": "Coloque o joelho inteiro firme atravessado na barriga do parceiro com pegadas fortes na gola e na calça para manter o equilíbrio — ou mantenha a pressão baixa no side control se perder a base.",
+        "en": "Place your intact knee across your partner’s belly with strong collar and pant grips for balance — or drop smoothly back to heavy side control if they bridge."
+      },
+      "bk": {
+        "pt": "Use o joelho inteiro sobre a barriga para ajustar o ângulo rapidamente com o pé vivo no tatame, mantendo as pegadas firmes para não ser empurrado.",
+        "en": "Put your intact knee on the belly so your intact foot can post and adjust angles quickly, keeping strong grips to counter any push."
+      },
+      "ae": {
+        "pt": "Puxe a gola cruzada ou o ombro distante com a mão inteira para grudar o joelho na barriga e use o peso do tronco sobre o joelho para manter a pressão.",
+        "en": "Pull up on the cross collar or far shoulder with your intact hand to drive your knee heavier into the belly while stacking your torso weight over it."
+      },
+      "be": {
+        "pt": "Puxe a gola com a mão inteira e use o antebraço residual no quadril ou no peito do parceiro para travar o giro enquanto mantém o joelho pesado.",
+        "en": "Pull up on the collar with your intact hand and pin your partner’s hip or shoulder with your residual forearm while keeping your knee heavy."
+      }
+    },
+    "top_mount": {
+      "ak": {
+        "pt": "Ancore a montada com a perna inteira bem colada ao quadril ou em gancho por baixo da coxa, mantendo o peito pesado e as mãos prontas para basear; suba para montada alta para estabilizar.",
+        "en": "Anchor mount with your intact leg hooked tight under the thigh or clamped to the hip, staying heavy through the chest with wide hand posts; climb to high mount to neutralize bridges."
+      },
+      "bk": {
+        "pt": "Enganche o pé inteiro sob a coxa do parceiro e aperte o joelho do lado menor colado às costelas dele para fechar a saída de cotovelo.",
+        "en": "Hook your intact foot under your partner’s thigh and pinch your shorter knee tightly into their ribs and hip to shut down elbow escapes."
+      },
+      "ae": {
+        "pt": "Fique pesado nos quadris com os joelhos altos nas axilas, usando a mão inteira para basear no tatame ou dominar a gola enquanto o peso do peito segura o parceiro.",
+        "en": "Stay heavy through your hips with knees wedged high under the armpits, using your intact hand to post for balance or feed the collar while chest pressure pins your partner."
+      },
+      "be": {
+        "pt": "Apoie o antebraço residual no tatame ou contra o pescoço do parceiro para manter a base enquanto a mão inteira trabalha a gola ou isola o braço.",
+        "en": "Post your residual forearm on the mat or across your partner’s neck for base while your intact hand works the collar or isolates an arm."
+      }
+    },
+    "sub_armbar_top": {
+      "ak": {
+        "pt": "Passe a perna inteira limpa por cima da cabeça mantendo o peso baixo sobre o peito do parceiro; sente colado ao ombro dele e finalize controlando o pulso com as duas mãos.",
+        "en": "Step your intact leg cleanly over your partner’s head while keeping your weight low on their chest; sit tight to their shoulder and finish with both hands on the wrist."
+      },
+      "bk": {
+        "pt": "Passe a perna inteira por cima do rosto e feche o joelho do lado menor justo contra as costelas do parceiro para travar o giro de fuga.",
+        "en": "Swing your intact leg across the face and pinch your shorter knee tightly against your partner’s ribs so they cannot hitchhiker-escape."
+      },
+      "ae": {
+        "pt": "Abrace o pulso bem colado ao peito com o braço inteiro antes de cair para trás, aperte forte os joelhos juntos e estenda o quadril devagar para finalizar.",
+        "en": "Hug your partner’s wrist tightly to your chest with your intact arm before sitting back, pinch both knees hard, and lift your hips steadily to finish."
+      },
+      "be": {
+        "pt": "Trave o pulso do parceiro fundo na dobra do cotovelo contra as costelas, reforce com a mão inteira e aperte os joelhos ao estender o quadril.",
+        "en": "Lock your partner’s wrist deep in your elbow crook against your ribs, reinforce with your intact hand, and pinch your knees as you extend your hips."
+      }
+    },
+    "sub_kimura_americana_top": {
+      "ak": {
+        "pt": "Mantenha o quadril baixo e o joelho inteiro firme contra a lateral do parceiro para que ele não dê barrigada enquanto você isola o braço.",
+        "en": "Keep your hips low and your intact knee wedged tightly against your partner’s ribs so they cannot bridge away as you isolate the arm."
+      },
+      "bk": {
+        "pt": "Trave o tronco do parceiro com o peso do peito, usando o pé inteiro vivo no tatame para base e o joelho do lado menor bloqueando o quadril.",
+        "en": "Pin your partner’s torso with chest weight, keeping your intact toes live for base and your shorter knee tight against their hip."
+      },
+      "ae": {
+        "pt": "Fixe o pulso do parceiro no tatame com o peito, a cabeça ou a canela enquanto o braço inteiro faz a alavanca no ombro — ou troque direto para o armlock ou katagatame.",
+        "en": "Pin your partner’s wrist to the mat with your chest, head, or shin while your intact arm levers the shoulder — or flow straight into an armbar or arm triangle."
+      },
+      "be": {
+        "pt": "Segure o pulso do parceiro com a mão inteira e passe o antebraço residual por baixo do cotovelo dele para aplicar a alavanca no ombro com controle.",
+        "en": "Pin your partner’s wrist with your intact hand and thread your residual forearm under their elbow to lever the shoulder cleanly."
+      }
+    },
+    "sub_choke_collar_top": {
+      "ak": {
+        "pt": "Baixe o quadril e abra bem a base da perna inteira (ou coloque a cabeça no tatame para base) antes de comprometer as duas mãos na gola.",
+        "en": "Drop your hips low and anchor wide with your intact leg (or post your forehead on the mat for balance) before committing both hands to the collar."
+      },
+      "bk": {
+        "pt": "Mantenha o peso baixo no peito do parceiro com o pé inteiro vivo para travar qualquer barrigada enquanto aprofunda o estrangulamento na gola.",
+        "en": "Keep heavy chest pressure with your intact foot live to stop any bridge while you deepen the collar choke."
+      },
+      "ae": {
+        "pt": "Entre fundo na gola com a mão inteira e use o peso do peito e do ombro residual (ou a própria cabeça) para fechar o outro lado do pescoço — ou siga para o armlock/triângulo montado.",
+        "en": "Feed deep into the collar with your intact hand and drive chest and residual-shoulder pressure into the opposite side of the neck — or transition to an armbar or mounted triangle."
+      },
+      "be": {
+        "pt": "Aprofunde a pegada na gola com a mão inteira e corte o outro lado do pescoço pressionando o antebraço residual firme contra a carótida enquanto cai o peso do peito.",
+        "en": "Feed deep into the collar with your intact hand and drive your residual forearm solidly across the opposite carotid as you drop your chest weight."
+      }
+    },
+    "sub_arm_triangle": {
+      "ak": {
+        "pt": "Feche bem o ombro do parceiro contra o pescoço dele, desça para o lado oposto mantendo o peito baixo e impulsione para a frente usando o pé inteiro vivo no tatame.",
+        "en": "Trap your partner’s shoulder tightly against their neck, step off to the far side staying chest-heavy, and drive forward off your live intact foot."
+      },
+      "bk": {
+        "pt": "Desça para a lateral mantendo a cabeça bem colada ao ombro do parceiro e caminhe para o ângulo usando o pé inteiro ativo.",
+        "en": "Step off to the side keeping your head glued to your partner’s shoulder and walk the angle tight using your active intact foot."
+      },
+      "ae": {
+        "pt": "Envolva a cabeça e o braço do parceiro com o braço inteiro apoiando a palma no tatame (ou no próprio joelho/coxa) e finalize pressionando forte com o ombro e a cabeça.",
+        "en": "Wrap your partner’s head and arm with your intact arm, posting your hand on the mat (or your own thigh), and finish with heavy head and shoulder pressure."
+      },
+      "be": {
+        "pt": "Feche o braço do parceiro contra o pescoço dele com o braço inteiro e trave o antebraço residual por trás da cabeça ou na dobra do cotovelo para comprimir.",
+        "en": "Seal your partner’s arm against their neck with your intact arm and brace your residual forearm behind their head or into your elbow crook to squeeze."
+      }
+    },
+    "back_control_attack": {
+      "ak": {
+        "pt": "Mantenha um gancho bem firme com a perna inteira (de preferência o gancho de baixo) e cole o peito às costas do parceiro com cinto de segurança justo em vez de caçar dois ganchos.",
+        "en": "Anchor your partner’s hip with one strong intact-leg hook (ideally the bottom hook) and stay glued chest-to-back with a tight seatbelt instead of hunting two hooks."
+      },
+      "bk": {
+        "pt": "Use o pé inteiro como gancho principal e encaixe o joelho do lado menor atrás do quadril ou sobre a coxa do parceiro para manter o controle das costas.",
+        "en": "Lock your intact foot as your primary hook and wedge your shorter knee tightly behind your partner’s hip or over their thigh to maintain back control."
+      },
+      "ae": {
+        "pt": "Use pegada firme na gola cruzada com o braço inteiro enquanto o triângulo corporal ou os dois ganchos travam o quadril; nas finalizações, combine a mão inteira com pressão de cabeça e ombro.",
+        "en": "Control the cross collar tightly with your intact arm while your hooks or body triangle pin the hips; finish by pairing your intact hand with strong head and shoulder pressure."
+      },
+      "be": {
+        "pt": "Passe o braço inteiro por cima do ombro na gola ou pescoço e use o antebraço residual por baixo da axila como gancho do cinto de segurança para impedir que o parceiro gire.",
+        "en": "Feed your intact arm over the shoulder to the collar or neck while hooking under the far armpit with your residual forearm to complete the seatbelt and stop them turning."
+      }
+    },
+    "turtle_top": {
+      "ak": {
+        "pt": "Mantenha o peito pesado nas costas do parceiro apoiando a base no joelho inteiro; use o cinto de segurança e deslize o gancho inteiro para dentro antes de puxar para o lado.",
+        "en": "Stay chest-heavy over your partner’s back anchored on your intact knee; lock your seatbelt and thread your intact hook inside before rolling them to the side."
+      },
+      "bk": {
+        "pt": "Controle a tartaruga com peso constante no ombro e no quadril, entrando primeiro com o gancho do pé inteiro e usando o joelho residual como cunha no quadril.",
+        "en": "Keep steady weight over your partner’s hips and shoulders, threading your intact foot hook first while wedging your shorter knee behind their hip."
+      },
+      "ae": {
+        "pt": "Cole o peito e a cabeça nas costas do parceiro, domine a gola ou a cintura com o braço inteiro e abra espaço para os ganchos com o peso do tronco e dos joelhos.",
+        "en": "Glue your chest and head to your partner’s back, anchor the collar or waist with your intact arm, and pry space for your hooks with knee and hip pressure."
+      },
+      "be": {
+        "pt": "Enlace a cintura ou a axila do parceiro com a dobra do cotovelo enquanto a mão inteira entra na gola para abrir a tartaruga ou girar para as costas.",
+        "en": "Hook your partner’s waist or armpit with your elbow crook while your intact hand feeds the collar to break down turtle or take the back."
+      }
+    },
+    "drill_general": {
+      "ak": {
+        "pt": "Faça o drill no seu fluxo real: substitua transições de dois pés por giros de quadril, apoios de mão e conexões firmes com a perna inteira.",
+        "en": "Rep the drill with your real mechanics: replace two-foot transitions with crisp hip pivots, hand posts, and steady connection from your intact leg."
+      },
+      "bk": {
+        "pt": "Repita o encadeamento usando o pé inteiro para impulsionar ou enganchar e o joelho do outro lado como cunha e escudo em cada transição.",
+        "en": "Run the sequence using your intact foot to drive or hook and your other knee as an active wedge and frame on every transition."
+      },
+      "ae": {
+        "pt": "Treine as transições liderando com a cabeça, o ombro e as pernas para que o braço inteiro fique sempre livre para a pegada decisiva.",
+        "en": "Drill the transitions leading with head position, shoulder weight, and legs so your intact arm stays free for the decisive grip."
+      },
+      "be": {
+        "pt": "Use o drill para automatizar a dupla função: a mão inteira controla a pegada principal enquanto o antebraço residual faz armações e ganchos.",
+        "en": "Use the drill to groove the pairing: your intact hand manages the primary grip while your residual forearm frames and hooks cleanly."
+      }
+    }
+  },
+  "techniques": {
+    "fund-introduction-to-breakfalls-ukemi": {
+      "ak": {
+        "pt": "Adapte a altura inicial (sentado ou agachado baixo sobre a perna inteira) e mantenha o foco no principal: proteger a cabeça com o queixo colado no peito e distribuir o impacto nas costas.",
+        "en": "Adjust the starting height (seated or low on your intact leg) and keep the core habit: protect your head with your chin tucked and spread impact across your upper back."
+      },
+      "bk": {
+        "pt": "Comece da altura que for confortável para o joelho e a canela residual; o essencial é manter o queixo no peito e absorver o impacto no alto das costas.",
+        "en": "Start from a height comfortable for your knee and residual shin; the priority is chin tucked and spreading the landing across your upper back."
+      },
+      "ae": {
+        "pt": "O princípio não muda: queixo bem recolhido no peito, corpo arredondado e impacto espalhado pelas costas e pelo braço inteiro, nunca tentando aparar a queda com o ombro.",
+        "en": "The core principle stays the same: chin tucked tightly, rounded back, and impact spread across your upper back and intact arm — never reaching out onto your shoulder."
+      },
+      "be": {
+        "pt": "Mantenha o queixo no peito, bata firme com a mão inteira e recolha o antebraço residual ao tronco para que as costas absorvam a queda com segurança.",
+        "en": "Keep your chin tucked, slap cleanly with your intact hand, and tuck your residual forearm close so your upper back absorbs the landing safely."
+      }
+    },
+    "fund-ushiro-ukemi-back-breakfall": "breakfall_back_side",
+    "fund-yoko-ukemi-side-breakfall": "breakfall_back_side",
+    "fund-mae-ukemi-forward-breakfall": "breakfall_forward_roll",
+    "fund-zenpo-kaiten-ukemi-forward-roll": "breakfall_forward_roll",
+    "fund-ushiro-kaiten-ukemi-backward-roll": "breakfall_forward_roll",
+    "fund-breakfalls-and-the-takedowns-they-go-with": {
+      "ak": {
+        "pt": "Combine com seu parceiro quedas controladas a partir da altura em que você treina em pé ou de joelhos, priorizando sempre o queixo recolhido e o quadril seguro na chegada.",
+        "en": "Agree with your partner on controlled takedown heights matching how you train standing or kneeling, always prioritizing a tucked chin and safe hip landing."
+      },
+      "bk": {
+        "pt": "Treine as quedas com controle de velocidade do parceiro para cair no alto das costas com a canela residual recolhida longe do impacto direto.",
+        "en": "Drill takedown falls with controlled pace from your partner so you land across your upper back with your residual shin tucked clear of direct impact."
+      },
+      "ae": {
+        "pt": "Combine quedas para o lado do braço inteiro primeiro para construir confiança, mantendo sempre o queixo colado no peito e os ombros arredondados.",
+        "en": "Practice falls toward your intact-arm side first to build rhythm, keeping your chin glued to your chest and shoulders rounded on both sides."
+      },
+      "be": {
+        "pt": "Mantenha a batida de tatame ativa com a mão inteira e evite estender o antebraço residual em direção ao chão durante a queda.",
+        "en": "Keep an active breakfall slap with your intact hand and keep your residual forearm tucked rather than reaching for the mat as you land."
+      }
+    },
+    "fund-getting-up-in-base": {
+      "ak": {
+        "pt": "Apoie a mão no tatame e suba o quadril sobre o pé inteiro — você pode ficar de pé apoiado na perna inteira ou girar direto para base ajoelhada/sentada protegida mantendo o outro braço em guarda.",
+        "en": "Post one hand on the mat and lift your hips over your intact foot — either rising onto your intact leg or pivoting straight into a protected kneeling base with your guard arm up."
+      },
+      "bk": {
+        "pt": "Apoie a mão atrás e suba empurrando pelo pé inteiro, passando o joelho do outro lado para trás em base ajoelhada firme ou ficando de pé conforme o seu conforto.",
+        "en": "Post your hand behind you and lift off your intact foot, sliding your other knee back into a solid kneeling base or standing up as comfortable."
+      },
+      "ae": {
+        "pt": "Apoie a mão inteira atrás do quadril, erga o quadril com as duas pernas e recolha a perna de baixo para trás mantendo o queixo baixo e o ombro residual protegendo o rosto.",
+        "en": "Post your intact hand behind your hip, lift off both feet, and thread your bottom leg back into base while keeping your chin tucked and residual shoulder shielding your face."
+      },
+      "be": {
+        "pt": "Apoie a mão inteira no tatame para subir em base enquanto o antebraço residual fica erguido na frente do rosto como escudo — ou apoie o antebraço em base baixa se precisar liberar a mão.",
+        "en": "Post your intact hand on the mat to stand in base while your residual forearm stays up as a shield in front of your face."
+      }
+    },
+    "fund-judo-walks": {
+      "ak": {
+        "pt": "Treine o deslocamento em base e postura a partir da sua base de treino (ajoelhado, sentado ou com apoio) focando no equilíbrio do tronco e na conexão das pegadas com o parceiro.",
+        "en": "Practice posture and grip movement from your training base (kneeling, seated, or supported), focusing on torso balance and staying connected to your partner’s movement."
+      },
+      "bk": {
+        "pt": "Mantenha o centro de gravidade baixo sobre a perna inteira, com deslocamentos curtos e joelhos flexionados, ou treine o ritmo de postura e pegadas a partir dos joelhos.",
+        "en": "Keep your center of gravity low over your intact leg with short, controlled shifts, or drill posture and grip timing from a kneeling base."
+      },
+      "ae": {
+        "pt": "Mantenha o passo curto sem cruzar os pés, coluna alinhada e a mão inteira conectada na gola ou manga enquanto o ombro residual acompanha o movimento do parceiro.",
+        "en": "Keep short steps without crossing your feet, straight posture, and your intact hand connected on the collar or sleeve while your residual shoulder tracks your partner."
+      },
+      "be": {
+        "pt": "Movimente os pés sem cruzar, segurando a gola ou manga com a mão inteira e mantendo o antebraço residual ativo junto ao cotovelo do parceiro.",
+        "en": "Keep short, balanced steps without crossing your feet, holding the collar or sleeve with your intact hand while your residual forearm tracks your partner’s elbow."
+      }
+    },
+    "pe-slap-defense": "stand_self_defense",
+    "pe-wrist-grab-defenses": "stand_self_defense",
+    "pe-against-a-punch": "stand_self_defense",
+    "pe-pummeling": "stand_self_defense",
+    "pe-against-a-shoulder-grab-bent-arm": "stand_self_defense",
+    "pe-against-a-shoulder-grab-straight-arm": "stand_self_defense",
+    "pe-against-a-punch-from-a-distance": "stand_self_defense",
+    "pe-against-a-punch-with-a-clinch": "stand_self_defense",
+    "pe-standing-guillotine-defense": "stand_bearhug_headlock",
+    "pe-against-a-choke-against-the-wall": "stand_bearhug_headlock",
+    "pe-against-a-headlock-from-behind": "stand_bearhug_headlock",
+    "pe-headlock-pulled-backward": "stand_bearhug_headlock",
+    "pe-against-a-side-headlock-with-punch": "stand_bearhug_headlock",
+    "pe-grabbed-from-behind-under-the-arms": "stand_bearhug_headlock",
+    "pe-defense-against-a-front-bear-hug-under-the-arms": "stand_bearhug_headlock",
+    "pe-grabbed-from-behind-over-the-arms": "stand_bearhug_headlock",
+    "pe-ground-self-defense-against-a-standing-attacker": "ground_self_defense",
+    "pe-guillotine-defense-inside-his-closed-guard": "escape_shrimp_frame",
+    "pe-escaping-the-side-headlock-on-the-ground": "escape_headlock_ground",
+    "pe-punch-block-from-the-bottom-ground-self-defense": "ground_self_defense",
+    "queda-hip-throw": "takedown_throw",
+    "queda-ko-uchi-gari": "takedown_throw",
+    "queda-ko-uchi-makikomi": "takedown_throw",
+    "queda-osoto-gari": "takedown_throw",
+    "queda-ouchi-gari": "takedown_throw",
+    "queda-arm-drag": "takedown_shoot",
+    "queda-double-leg-drills": "takedown_shoot",
+    "queda-double-leg": "takedown_shoot",
+    "queda-single-leg": "takedown_shoot",
+    "queda-ankle-pick": "takedown_shoot",
+    "queda-sprawl-to-back-take": "takedown_shoot",
+    "queda-pulling-guard-from-the-knees-by-sitting-back": "takedown_guard_pull",
+    "queda-pulling-guard": "takedown_guard_pull",
+    "queda-pull-guard-straight-into-the-tripod-sweep": "takedown_guard_pull",
+    "queda-pulling-guard-from-the-knees-straight-into-a-choke": "takedown_guard_pull",
+    "queda-from-push-and-pull-into-the-triangle": "sub_triangle",
+    "bottom-the-sights-concept": {
+      "ak": {
+        "pt": "Sua perna inteira continua sendo a mira principal: mantenha o parceiro sempre alinhado com esse quadril e combine com pegadas firmes das duas mãos para nunca perder o ângulo.",
+        "en": "Your intact leg is still your big sight: keep your partner squared in front of that hip and pair it with strong two-hand grips so you never lose the line."
+      },
+      "bk": {
+        "pt": "Use o pé inteiro e o joelho do outro lado juntos como a sua mira principal, ajustando o quadril para manter o parceiro sempre dentro do seu quadro.",
+        "en": "Use your intact foot and your other knee together as your primary sights, adjusting your hips to keep your partner centered inside your frame."
+      },
+      "ae": {
+        "pt": "Com as duas pernas intactas você mantém toda a potência da “mira grande”: conduza o jogo com os pés e quadris e use a mão inteira nos pontos de maior alavanca (gola, pulso, cabeça).",
+        "en": "With both legs active you keep the full power of the “big sights”: steer the fight with your feet and hips and save your intact hand for high-leverage points (collar, wrist, head)."
+      },
+      "be": {
+        "pt": "Comande a distância com as duas pernas na mira principal e use a mão inteira junto à dobra do cotovelo residual para controlar gola e mangas.",
+        "en": "Control distance with both legs as your big sights and pair your intact hand with your elbow crook to control collars and sleeves."
+      }
+    },
+    "bottom-sleeve-grips": "guard_closed_basics",
+    "bottom-classic-position": "guard_closed_basics",
+    "bottom-break-posture": "guard_closed_basics",
+    "bottom-hip-angle": "guard_closed_basics",
+    "bottom-high-guard": "guard_closed_basics",
+    "bottom-his-arms-above-your-head": "guard_closed_basics",
+    "bottom-windmill-sweep": "sweep_bottom",
+    "bottom-heel-trap-sweep": {
+      "ak": {
+        "pt": "Apoie a perna inteira firme na cintura do parceiro, segure os dois calcanhares e empurre o quadril dele para trás com a coxa e o joelho inteiros para subir montado.",
+        "en": "Drive your intact knee solidly into your partner’s waist while grabbing both heels, tipping their weight backward and following straight up to top position."
+      },
+      "bk": {
+        "pt": "Essa raspagem funciona naturalmente: empurre a cintura do parceiro com os dois joelhos (nunca com as panturrilhas) no instante em que segura os calcanhares.",
+        "en": "This sweep translates directly: drive both knees (not your calves) into your partner’s waist the instant you grab both heels."
+      },
+      "ae": {
+        "pt": "Segure um calcanhar com a mão inteira e trave o outro tornozelo com o pé ou gancho de dentro antes de empurrar a cintura com os dois joelhos.",
+        "en": "Grab one heel with your intact hand and block the other ankle with your foot or inside hook as both knees drive into your partner’s waist."
+      },
+      "be": {
+        "pt": "Segure um calcanhar com a mão inteira e enlace o outro atrás da dobra do cotovelo enquanto os dois joelhos empurram a cintura do parceiro.",
+        "en": "Grab one heel with your intact hand and hook behind the other ankle with your elbow crook as both knees push into your partner’s waist."
+      }
+    },
+    "bottom-overhead-sweep": "sweep_tripod_ankle",
+    "bottom-scissor-sweep": "sweep_bottom",
+    "bottom-hook-sweep": "sweep_butterfly_hook",
+    "bottom-sit-up-sweep": "sweep_butterfly_hook",
+    "bottom-flower-sweep": "sweep_bottom",
+    "bottom-butterfly-sweep": "sweep_butterfly_hook",
+    "bottom-old-school-sweep": "sweep_butterfly_hook",
+    "bottom-berimbolo": {
+      "ak": {
+        "pt": "Faça a inversão usando o gancho da perna inteira (tipo De La Riva ou gancho interno) e pegadas fortes na faixa e calça para girar até o quadril do parceiro e subir nas costas.",
+        "en": "Invert off a single strong hook with your intact leg and committed belt-and-pant grips to spin onto your partner’s hips and climb to the back."
+      },
+      "bk": {
+        "pt": "Entre com o gancho de De La Riva no pé inteiro e use o joelho do lado menor atrás do joelho do parceiro ao inverter para derrubá-lo sobre o quadril.",
+        "en": "Set the De La Riva hook with your intact foot and wedge your shorter knee behind your partner’s knee as you invert to sit them onto their hips."
+      },
+      "ae": {
+        "pt": "Segure firme na faixa ou na calça com a mão inteira ao inverter, usando as duas pernas em tesoura (twister hook e gancho de quadril) para girar até as costas.",
+        "en": "Anchor tightly on the belt or pants with your intact hand as you invert, letting both legs run the hip-elevation and hook mechanics to take the back."
+      },
+      "be": {
+        "pt": "Segure a faixa com a mão inteira e enlace a perna do parceiro na dobra do cotovelo ao girar por baixo para manter o quadril dele colado no seu.",
+        "en": "Grip the belt with your intact hand and hook your partner’s leg in your elbow crook as you invert to keep their hips glued to yours."
+      }
+    },
+    "bottom-x-guard-sweep": "sweep_bottom",
+    "bottom-double-ankle-sweep": "sweep_tripod_ankle",
+    "bottom-tripod-sweep": "sweep_tripod_ankle",
+    "bottom-armbar-with-hip-pivot": "sub_armbar_bottom",
+    "bottom-armbar-from-guard-leg-over-the-head": "sub_armbar_bottom",
+    "bottom-double-armbar-from-guard": "sub_armbar_bottom",
+    "bottom-omoplata": {
+      "ak": {
+        "pt": "Passe a perna inteira pesada sobre o ombro do parceiro, sente rápido sobre o quadril inteiro e segure a faixa ou o quadril distante com as duas mãos para impedir que ele role.",
+        "en": "Clamp your intact leg heavy across your partner’s shoulder, sit up quickly onto your intact hip, and control their far hip or belt with both hands so they cannot roll out."
+      },
+      "bk": {
+        "pt": "Jogue a perna inteira sobre o ombro e use o joelho do lado menor no quadril do parceiro ao sentar para achatá-lo no tatame.",
+        "en": "Throw your intact leg over the shoulder and wedge your shorter knee against your partner’s hip as you sit up and flatten them."
+      },
+      "ae": {
+        "pt": "Ao sentar, controle o quadril distante ou a faixa do parceiro com a mão inteira para matar o rolamento e finalize inclinando o tronco para a frente.",
+        "en": "As you sit up, grip your partner’s far hip or belt with your intact hand to stop the roll and finish by driving your chest forward."
+      },
+      "be": {
+        "pt": "Segure o quadril distante com a mão inteira enquanto o antebraço residual pressiona as costas do parceiro para o tatame até finalizar.",
+        "en": "Anchor the far hip with your intact hand while your residual forearm pins your partner’s back flat to the mat to finish."
+      }
+    },
+    "bottom-kimura-from-guard": "sub_kimura_bottom",
+    "bottom-triangle": "sub_triangle",
+    "bottom-spinning-armbar": "sub_armbar_bottom",
+    "bottom-guillotine-from-guard": "sub_guillotine",
+    "bottom-bread-cutter-from-guard": "sub_choke_collar_bottom",
+    "bottom-cross-collar-choke-from-guard": "sub_choke_collar_bottom",
+    "bottom-straight-ankle-lock": "sub_leglock_bottom",
+    "bottom-heel-hook": "sub_leglock_bottom",
+    "bottom-toe-hold": "sub_leglock_bottom",
+    "bottom-upa-bridge-and-roll": "escape_upa",
+    "bottom-elbow-escape": "escape_shrimp_frame",
+    "bottom-elbow-escape-drill": "escape_shrimp_frame",
+    "bottom-back-door-escape": "escape_shrimp_frame",
+    "bottom-upa-from-side-control": "escape_upa",
+    "bottom-elbow-escape-from-side-control": "escape_shrimp_frame",
+    "bottom-side-headlock-arm-frame": "escape_headlock_ground",
+    "bottom-side-headlock-head-down": "escape_headlock_ground",
+    "bottom-side-headlock-legs-tucked": "escape_headlock_ground",
+    "bottom-upa-vs-headlock-in-mount": "escape_upa",
+    "bottom-side-headlock-arm-trapped": "escape_headlock_ground",
+    "bottom-leg-choke-from-bottom": {
+      "ak": {
+        "pt": "Trabalhe a posição quando sua perna inteira estiver do lado da cabeça do parceiro para passá-la limpa sobre o pescoço dele enquanto as duas mãos mantêm a gola firme.",
+        "en": "Play this attack when your intact leg is on your partner’s head side so you can swing it cleanly over their neck while both hands keep the collar tight."
+      },
+      "bk": {
+        "pt": "Use a perna inteira para passar sobre a cabeça do parceiro e fechar o pescoço enquanto o joelho do outro lado empurra o quadril para abrir espaço.",
+        "en": "Swing your intact leg over your partner’s head to close the choke while your other knee frames their hip to create the angle."
+      },
+      "ae": {
+        "pt": "Segure a gola das costas polegar para dentro com a mão inteira e use o peso das duas pernas cruzadas sobre a cabeça e o ombro para apertar o estrangulamento.",
+        "en": "Take the thumb-in back-collar grip with your intact hand and let both legs crossing over your partner’s head and shoulder supply the finishing squeeze."
+      },
+      "be": {
+        "pt": "Faça a pegada polegar para dentro com a mão inteira, use o antebraço residual no quadril para criar o espaço e passe a perna limpa por cima da cabeça.",
+        "en": "Secure the thumb-in collar grip with your intact hand, frame the hip with your residual forearm to create space, and swing your leg over the head."
+      }
+    },
+    "bottom-hip-escape-shrimp": "escape_shrimp_frame",
+    "bottom-frame-and-recover-guard": "escape_shrimp_frame",
+    "bottom-back-mount-escape": "escape_back_turtle",
+    "bottom-crossed-feet-lock": "sub_leglock_bottom",
+    "bottom-chin-down": {
+      "ak": {
+        "pt": "A mecânica é idêntica: queixo colado no peito, ombros erguidos e as duas mãos defendendo a gola ou o pulso que ataca o pescoço.",
+        "en": "The defense is identical: chin glued to your chest, shoulders shrugged up, and both hands fighting the choking grip."
+      },
+      "bk": {
+        "pt": "A mecânica é idêntica: queixo colado no peito, pescoço firme e as duas mãos imediatamente no pulso ou na gola que ameaça.",
+        "en": "The defense is identical: chin glued to your chest, neck braced, and both hands immediately fighting the choking hand."
+      },
+      "ae": {
+        "pt": "Encolha o queixo no peito, erga o ombro residual para proteger esse lado do pescoço e use a mão inteira para controlar o pulso que estrangula.",
+        "en": "Tuck your chin tightly, shrug your residual shoulder up to shield that side of your neck, and use your intact hand to control the choking wrist."
+      },
+      "be": {
+        "pt": "Queixo colado no peito, mão inteira puxando o pulso que ataca e antebraço residual recolhido como escudo junto à gola.",
+        "en": "Tuck your chin tightly, strip the choking wrist with your intact hand, and keep your residual forearm tucked as a shield along your collar."
+      }
+    },
+    "bottom-knee-shield-half-guard": "guard_half",
+    "bottom-underhook-half-guard": "guard_half",
+    "bottom-deep-half-guard": "guard_half",
+    "bottom-feet-on-hips": "guard_open",
+    "bottom-butterfly": "guard_open",
+    "bottom-seated-guard": "guard_open",
+    "bottom-spider": "guard_open",
+    "bottom-lasso": "guard_open",
+    "bottom-de-la-riva": "guard_open",
+    "bottom-reverse-de-la-riva": "guard_open",
+    "bottom-x-guard-and-single-leg-x": "guard_open",
+    "bottom-50-50": "guard_open",
+    "bottom-inverted-guard": "guard_open",
+    "bottom-lapel-worm-guard": "guard_open",
+    "bottom-leg-reach": "guard_open",
+    "bottom-push-and-pull-guard": "guard_open",
+    "top-base": "top_posture_open",
+    "top-closed-guard-posture": "top_posture_open",
+    "top-biceps-grips": "top_posture_open",
+    "top-pin-the-hand-to-his-belly": "top_posture_open",
+    "top-block-the-opposite-hand": "top_posture_open",
+    "top-break-the-grip": "top_posture_open",
+    "top-recover-posture": "top_posture_open",
+    "top-how-to-open-the-closed-guard-from-the-knees": "top_posture_open",
+    "top-squeeze-the-bread-to-gain-posture-while-passing": "top_posture_open",
+    "top-standing-pass": "top_pass_standing",
+    "top-kneeling-pass": "top_pass_pressure",
+    "top-toreando-bullfighter": "top_pass_standing",
+    "top-knee-cut": "top_pass_pressure",
+    "top-double-under-pass": "top_pass_pressure",
+    "top-leg-drag": "top_pass_standing",
+    "top-x-pass": "top_pass_standing",
+    "top-over-under": "top_pass_pressure",
+    "top-body-lock": "top_pass_pressure",
+    "top-half-guard-smash-pass": "top_pass_pressure",
+    "top-chokes-from-top-half-guard": "sub_choke_collar_top",
+    "top-pass-pinning-the-legs-down": "top_pass_standing",
+    "top-pass-pinning-the-legs-to-the-side": "top_pass_standing",
+    "top-guard-passing-drills": "drill_general",
+    "top-yoko-shiho-gatame-side-four-quarter-hold": "top_side_control",
+    "top-mune-gatame-chest-hold": "top_side_control",
+    "top-head-and-arm-side-control": "top_side_control",
+    "top-ushiro-kesa-gatame-reverse-scarf-hold": "top_side_control",
+    "top-hon-kesa-gatame-scarf-hold": "top_side_control",
+    "top-knee-on-belly": "top_kob",
+    "top-north-south": "top_side_control",
+    "top-kimura": "sub_kimura_americana_top",
+    "top-americana": "sub_kimura_americana_top",
+    "top-elbow-lock": "sub_kimura_americana_top",
+    "top-armbar-from-side-control-leg-over-the-head": "sub_armbar_top",
+    "top-armbar-from-knee-on-belly": "sub_armbar_top",
+    "top-north-south-kimura": "sub_kimura_americana_top",
+    "top-north-south-armbar": "sub_armbar_top",
+    "top-side-control-collar-choke": "sub_choke_collar_top",
+    "top-guillotine-from-side-control": "sub_guillotine",
+    "top-double-armbar": "sub_armbar_top",
+    "top-mount": "top_mount",
+    "top-high-mount": "top_mount",
+    "top-vs-push-on-the-chest": "top_mount",
+    "top-vs-push-on-the-belly": "top_mount",
+    "top-vs-push-on-the-knee": "top_mount",
+    "top-vs-sitting-up": "top_mount",
+    "top-armbar-from-mount": "sub_armbar_top",
+    "top-armbar-when-pushed-off": "sub_armbar_top",
+    "top-armbar-when-he-turns": "sub_armbar_top",
+    "top-cross-collar-choke-from-mount": "sub_choke_collar_top",
+    "top-thumb-in-choke": "sub_choke_collar_top",
+    "top-bread-cutter-choke": "sub_choke_collar_top",
+    "top-knuckle-choke": {
+      "ak": {
+        "pt": "Enganche o pé inteiro sob a coxa do parceiro e mantenha os cotovelos firmes no tatame dos dois lados da cabeça dele para segurar a base ao rodar os nós dos dedos.",
+        "en": "Hook your intact foot under your partner’s thigh and plant both elbows solidly on the mat beside their head for base as you roll your knuckles in."
+      },
+      "bk": {
+        "pt": "Use o gancho do pé inteiro sob a perna do parceiro e aperte o joelho do outro lado nas costelas dele enquanto os cotovelos ficam cravados no tatame.",
+        "en": "Hook your intact foot under your partner’s leg and pinch your other knee into their ribs while keeping both elbows planted on the mat."
+      },
+      "ae": {
+        "pt": "Com uma mão na gola, transforme o ataque em estrangulamento de uma mão com pressão de ombro e peito (ou siga direto para o katagatame / armlock).",
+        "en": "With one hand in the collar, convert this into a one-arm collar choke driven by chest and shoulder pressure (or flow straight into an arm triangle or armbar)."
+      },
+      "be": {
+        "pt": "Entre com a mão inteira na gola atrás da nuca e pressione o outro lado do pescoço com o antebraço residual bem pesado, mantendo os cotovelos baixos no tatame.",
+        "en": "Anchor your intact hand deep in the collar behind the neck and press your residual forearm solidly into the opposite side of the throat with both elbows low."
+      }
+    },
+    "top-choke-when-he-turns": "sub_choke_collar_top",
+    "top-arm-triangle": "sub_arm_triangle",
+    "top-take-the-back": "back_control_attack",
+    "top-inserting-the-hooks": "back_control_attack",
+    "top-rear-naked-choke": {
+      "ak": {
+        "pt": "Mantenha o gancho de baixo bem firme com a perna inteira e o peito colado às costas do parceiro para que ele não gire enquanto você fecha o mata-leão.",
+        "en": "Keep a strong bottom hook with your intact leg and stay glued chest-to-back so your partner cannot turn out as you lock the rear naked choke."
+      },
+      "bk": {
+        "pt": "Trave o quadril com o gancho do pé inteiro e pressione o joelho do lado menor atrás da coxa dele enquanto fecha a pegada do mata-leão.",
+        "en": "Anchor the hips with your intact foot hook and press your shorter knee behind your partner’s thigh while finishing the rear naked choke."
+      },
+      "ae": {
+        "pt": "Passe o braço inteiro fundo sob o queixo (pegando o próprio ombro ou o ombro distante do parceiro) e use a cabeça colada atrás da nuca dele para fechar o mata-leão de um braço.",
+        "en": "Slide your intact arm deep under the chin (gripping your own shoulder or your partner’s far shoulder) and drive your head behind theirs to finish the one-arm choke."
+      },
+      "be": {
+        "pt": "Envolva o pescoço fundo com o braço inteiro e trave o antebraço residual atrás da cabeça do parceiro (ou sobre a própria mão) para fechar o aperto sem folga.",
+        "en": "Wrap deep under the chin with your intact arm and brace your residual forearm firmly behind your partner’s head to close the squeeze with no slack."
+      }
+    },
+    "lateral-side-control-transitions-drill": "drill_general",
+    "lateral-chainsaw-choke-from-side-control": "sub_choke_collar_top",
+    "lateral-rolls-gracie-choke-from-knee-on-belly": "sub_choke_collar_top",
+    "lateral-knee-on-belly-drills": "drill_general",
+    "lateral-choke-from-knee-on-belly": "sub_choke_collar_top",
+    "lateral-from-knee-on-belly-to-the-back": "top_kob",
+    "lateral-side-control-escape-with-a-choke": "escape_shrimp_frame",
+    "lateral-side-control-escape-into-a-double-attack": "escape_shrimp_frame",
+    "lateral-side-control-inversion-from-the-bottom": "escape_shrimp_frame",
+    "montada-mount-concepts": "top_mount",
+    "montada-from-side-control-to-mount": "top_mount",
+    "montada-americana-from-mount": "sub_kimura_americana_top",
+    "montada-gyaku-juji-jime-from-mount-reverse-cross-choke": "sub_choke_collar_top",
+    "montada-kata-juji-jime-from-mount-half-cross-choke": "sub_choke_collar_top",
+    "montada-pressure-collar-choke-from-mount": "sub_choke_collar_top",
+    "montada-sequence-drill": "drill_general",
+    "montada-from-mount-to-the-back": "back_control_attack",
+    "montada-rolled-thumb-choke-from-mount": "sub_choke_collar_top",
+    "montada-s-mount-double-attack": "sub_armbar_top",
+    "costas-armbar-from-the-back": "sub_armbar_top",
+    "costas-seat-belt-choke": "back_control_attack",
+    "costas-bow-and-arrow-choke": {
+      "ak": {
+        "pt": "Passe a perna inteira por cima do ombro do parceiro (ou trave bem o quadril dele com ela) e estique o corpo puxando gola e calça para finalizar.",
+        "en": "Throw your intact leg over your partner’s shoulder (or clamp their hip tightly with it) and extend your body while pulling the collar and pants to finish."
+      },
+      "bk": {
+        "pt": "Jogue a perna inteira por cima do ombro do parceiro e use o joelho do lado menor nas costas dele como apoio de alavanca enquanto puxa gola e calça.",
+        "en": "Throw your intact leg over your partner’s shoulder and drive your shorter knee into their back as a fulcrum while extending the collar and pant grips."
+      },
+      "ae": {
+        "pt": "Entre fundo na gola cruzada com a mão inteira e use a perna de cima sobre o ombro e a outra estendendo o quadril para gerar toda a alavanca de arco e flecha com uma mão.",
+        "en": "Take a deep cross-collar grip with your intact hand and let your top leg over the shoulder plus hip extension supply the full bow-and-arrow leverage one-handed."
+      },
+      "be": {
+        "pt": "Segure fundo a gola com a mão inteira e enlace a perna ou a axila do parceiro na dobra do cotovelo ao girar o corpo para abrir o arco e finalizar.",
+        "en": "Grip deep in the collar with your intact hand and hook your partner’s knee or leg in your elbow crook as you turn your hips to draw the bow."
+      }
+    },
+    "costas-chest-push-out-of-the-turtle": "escape_back_turtle",
+    "costas-sprawl-to-turtle": "turtle_top",
+    "costas-clock-choke-turtle": "sub_choke_collar_top",
+    "costas-escaping-the-bottom-turtle": "escape_back_turtle",
+    "costas-turtle-to-back-take": "turtle_top",
+    "costas-turtle-to-side-control": "turtle_top"
+  }
+}

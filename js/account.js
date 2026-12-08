@@ -1,6 +1,6 @@
 import { html } from './html.js';
-import { currentTheme, settings } from './settings.js';
-import { belts, kidsBelts, themes, audiences } from './content.js';
+import { currentTheme, settings, accessibilityProfile } from './settings.js';
+import { belts, kidsBelts, themes, audiences, accessibilityProfiles } from './content.js';
 import { state } from './state.js';
 import { t } from './strings.js';
 import { coachMenu } from './nav.js';
@@ -26,11 +26,19 @@ function audiencePicker() {
   return html`<div class="menu-themes menu-audience" role="group" aria-label="${t('trainIn')}"><span class="menu-label">${t('trainIn')}</span><div class="audience-choices">${audiences.map((audience) => html`<button type="button" role="menuitemradio" class="chipbtn" data-audience-choice="${audience}" aria-checked="${settings.audience === audience}">${t(audienceLabels[audience])}</button>`)}</div></div>`;
 }
 
+// Accessibility (unilateral limb profile): kept in this browser only, never sent to Firebase. Tapping the active choice clears it.
+const accessibilityLabels = { ak: 'accAk', bk: 'accBk', ae: 'accAe', be: 'accBe' };
+function accessibilityPicker() {
+  const current = accessibilityProfile();
+  const label = current ? `${t('accessibility')} · ${t(accessibilityLabels[current])}` : t('accessibility');
+  return html`<div class="menu-themes menu-accessibility" role="group" aria-label="${t('accessibility')}"><span class="menu-label">${label}</span><div class="audience-choices">${accessibilityProfiles.map((profile) => html`<button type="button" role="menuitemradio" class="chipbtn" data-accessibility-choice="${profile}" aria-checked="${current === profile}">${t(accessibilityLabels[profile])}</button>`)}</div></div>`;
+}
+
 // The student's belt, picked by them, from the kids' belts for the kids class. Tapping the one already picked clears it.
 function beltPicker() {
   const label = settings.belt ? `${t('myBelt')} · ${beltName(settings.belt)}` : t('myBelt');
   const track = settings.audience === 'kids' ? kidsBelts : belts;
-  return html`${audiencePicker()}<div class="menu-themes menu-belts${track === kidsBelts ? ' kids-belts' : ''}" role="group" aria-label="${t('myBelt')}"><span class="menu-label">${label}</span><div class="swatches">${track.map((belt) => html`<button type="button" role="menuitemradio" class="swatch" data-belt-choice="${belt}" aria-checked="${settings.belt === belt}" title="${beltName(belt)}" aria-label="${beltName(belt)}"><i class="belt" data-belt="${belt}"></i></button>`)}</div></div>`;
+  return html`${audiencePicker()}<div class="menu-themes menu-belts${track === kidsBelts ? ' kids-belts' : ''}" role="group" aria-label="${t('myBelt')}"><span class="menu-label">${label}</span><div class="swatches">${track.map((belt) => html`<button type="button" role="menuitemradio" class="swatch" data-belt-choice="${belt}" aria-checked="${settings.belt === belt}" title="${beltName(belt)}" aria-label="${beltName(belt)}"><i class="belt" data-belt="${belt}"></i></button>`)}</div></div>${accessibilityPicker()}`;
 }
 
 // The person's Google photo, or the first letter of their name under it in case the photo doesn't load.

@@ -1,12 +1,13 @@
 import { html } from './html.js';
 import { content, findTechnique, belts, whereGroups, groupOf } from './content.js';
-import { settings, isFavorite, progressOf } from './settings.js';
+import { settings, isFavorite, progressOf, accessibilityProfile } from './settings.js';
 import { state } from './state.js';
 import { t, text } from './strings.js';
 import { heart, techniqueChip, progressMarks, beltName, minBeltOf } from './views.js';
 import { noteOf, noteLength, readNotes, notesLoading, notesEpoch } from './notes.js';
 import { videoPreview } from './media.js';
 import { showDiagram, forgetDiagram as clearDiagram, diagramBlock, diagramShown, stopDiagramPreview } from './diagram.js';
+import { features } from './features.js';
 import { countTechnique } from './analytics.js';
 
 // The technique, big; below it, the branches to where you can go next.
@@ -95,6 +96,24 @@ function nextStageBlock(nextStage) {
   return html`<h5>${t('nextStage')} · ${text(nextStage.name)}</h5>${groups.map(({ group, items }) => html`<p class="subg">${groupMeta[group].icon} ${t(groupMeta[group].label)}</p><div class="next">${items.map((item) => techniqueChip(item.id))}</div>`)}`;
 }
 
+const accessibilityLabels = { ak: 'accAk', bk: 'accBk', ae: 'accAe', be: 'accBe' };
+
+// Shown only when the visitor picked an accessibility option in this browser: lets them switch a move between
+// Accessible (amputee diagram + adaptation note) and Standard view.
+function accessibilityToggle() {
+  const profile = accessibilityProfile();
+  if (!profile) return '';
+  return html`<div class="marks acc-toggle" role="group" aria-label="${t('viewMode')}"><button type="button" class="chipbtn" data-accessible-view="accessible" aria-pressed="${state.accessibleView}">${t('accessibleView')} · ${t(accessibilityLabels[profile])}</button><button type="button" class="chipbtn" data-accessible-view="standard" aria-pressed="${!state.accessibleView}">${t('standardView')}</button></div>`;
+}
+
+function adaptationBlock(id) {
+  const profile = accessibilityProfile();
+  if (!profile || !state.accessibleView) return '';
+  const note = features.adaptive?.adaptationNote(id, profile);
+  if (!note) return '';
+  return html`<div class="adapt-note" role="note"><h5>${t('adaptation')} · ${t(accessibilityLabels[profile])}</h5><p>${text(note)}</p></div>`;
+}
+
 function panelContent(id) {
   const { technique, module, stage, stageIndex } = findTechnique(id);
   const favorite = isFavorite(id);
@@ -113,8 +132,10 @@ function panelContent(id) {
     <button type="button" class="chipbtn" data-share="${id}">${t('share')}</button>
     ${kidsOnly || !state.admin ? '' : html`<button type="button" class="chipbtn" data-tv>📺 ${t('showOnTv')}</button>`}<span class="status" id="shareStatus" role="status"></span></div>
     ${kidsOnly ? '' : html`<div class="marks" role="group" aria-label="${t('myProgress')}">${['learning', 'done'].map((mark) => html`<button type="button" class="chipbtn" data-progress="${id}:${mark}" aria-pressed="${progressOf(id) === mark}">${progressMarks[mark]} ${t(mark)}</button>`)}</div>`}
+    ${accessibilityToggle()}
     ${videoPreview(media.video)}
     ${diagramBlock(id)}
+    ${adaptationBlock(id)}
     <h5>${t('whatItIs')}</h5><p>${text(technique.d)}</p>
     ${steps.length ? html`<h5>${t('steps')}</h5><ol class="steplist">${steps}</ol>` : ''}
     ${technique.t ? html`<h5>${t('keyPoint')}</h5><p class="key-p">${text(technique.t)}</p>` : ''}

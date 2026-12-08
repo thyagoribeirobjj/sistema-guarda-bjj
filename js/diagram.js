@@ -1,6 +1,6 @@
 import { html } from './html.js';
 import { findTechnique } from './content.js';
-import { settings } from './settings.js';
+import { settings, accessibilityProfile } from './settings.js';
 import { state } from './state.js';
 import { t } from './strings.js';
 import { loadDiagram } from './firebase-media.js';
@@ -17,12 +17,26 @@ const slotEl = () => document.getElementById('panelDiagram');
 const zoomEl = () => document.getElementById('diagramZoom');
 export const validSrc = (src) => (typeof src === 'string' && safeImage.test(src) ? src : '');
 
+export function diagramDocId(id) {
+  const profile = accessibilityProfile();
+  if (profile && state.accessibleView && state.media[id]?.adaptDiagrams?.[profile]) return `${id}--${profile}`;
+  return id;
+}
+
+export function hasDiagram(id) {
+  const media = state.media[id];
+  if (!media) return false;
+  if (media.diagram) return true;
+  const profile = accessibilityProfile();
+  return Boolean(profile && state.accessibleView && media.adaptDiagrams?.[profile]);
+}
+
 export function diagramHidden(id) {
   return Boolean(state.diagramsHidden || state.media[id]?.diagramHidden);
 }
 
 export function diagramShown(id) {
-  return Boolean(state.media[id]?.diagram && (!diagramHidden(id) || (state.admin && previewing.has(id))));
+  return Boolean(hasDiagram(id) && (!diagramHidden(id) || (state.admin && previewing.has(id))));
 }
 
 export function toggleDiagramPreview(id) {
@@ -37,8 +51,8 @@ export function stopDiagramPreview(id) {
 }
 
 export function diagramBlock(id) {
-  const media = state.media[id];
-  if (!media?.diagram) return '';
+  if (!hasDiagram(id)) return '';
+  const media = state.media[id] || {};
   if (!diagramHidden(id)) return html`<div class="diagram" id="panelDiagram"></div>`;
   if (!state.admin) return '';
   const showing = previewing.has(id);
@@ -168,25 +182,42 @@ function renderZoom(id, diagram) {
 // the next time the technique is drawn (start() draws it again once the site is online).
 export async function showDiagram(id) {
   if (!state.online || !slotEl() || !diagramShown(id)) return;
-  if (!diagrams.has(id)) {
-    const reading = loadDiagram(id).then((value) => { loaded.set(id, value); return value; });
-    diagrams.set(id, reading);
-    reading.catch(() => { if (diagrams.get(id) === reading) diagrams.delete(id); });
+  const docId = diagramDocId(id);
+  if (!diagrams.has(docId)) {
+    const reading = loadDiagram(docId).then((value) => { loaded.set(docId, value); return value; });
+    diagrams.set(docId, reading);
+    reading.catch(() => { if (diagrams.get(docId) === reading) diagrams.delete(docId); });
   }
-  const diagram = await diagrams.get(id).catch(() => null);
-  if (diagram && state.panel.current === id && diagramShown(id)) renderSlot(id, diagram);
+  let diagram = await diagrams.get(docId).catch(() => null);
+  if (!diagram && docId !== id && state.media[id]?.diagram) {
+    if (!diagrams.has(id)) {
+      const fallback = loadDiagram(id).then((value) => { loaded.set(id, value); return value; });
+      diagrams.set(id, fallback);
+      fallback.catch(() => { if (diagrams.get(id) === fallback) diagrams.delete(id); });
+    }
+    diagram = await diagrams.get(id).catch(() => null);
+  }
+  if (diagram && state.panel.current === id && diagramDocId(id) === docId && diagramShown(id)) renderSlot(id, diagram);
+}
+
+function loadedDiagram(id) {
+  return loaded.get(diagramDocId(id)) || loaded.get(id);
 }
 
 export function forgetDiagram(id) {
-  diagrams.delete(id);
-  loaded.delete(id);
+  for (const key of [...diagrams.keys()]) {
+    if (key === id || key.startsWith(`${id}--`)) diagrams.delete(key);
+  }
+  for (const key of [...loaded.keys()]) {
+    if (key === id || key.startsWith(`${id}--`)) loaded.delete(key);
+  }
   viewState.delete(id);
   previewing.delete(id);
 }
 
 export function stepDiagram(delta) {
   const id = state.panel.current;
-  const diagram = loaded.get(id);
+  const diagram = loadedDiagram(id);
   const steps = validSteps(diagram);
   if (!id || steps.length < 2) return;
   const view = viewOf(id, steps.length);
@@ -199,7 +230,7 @@ export function stepDiagram(delta) {
 
 export function goDiagramStep(index) {
   const id = state.panel.current;
-  const diagram = loaded.get(id);
+  const diagram = loadedDiagram(id);
   const steps = validSteps(diagram);
   if (!id || !steps.length) return;
   const view = viewOf(id, steps.length);
@@ -209,7 +240,7 @@ export function goDiagramStep(index) {
 
 export function toggleDiagramMode() {
   const id = state.panel.current;
-  const diagram = loaded.get(id);
+  const diagram = loadedDiagram(id);
   const steps = validSteps(diagram);
   if (!id || !steps.length) return;
   const view = viewOf(id, steps.length);
@@ -219,7 +250,7 @@ export function toggleDiagramMode() {
 
 export function openDiagramZoom(index = 0) {
   const id = state.panel.current;
-  const diagram = loaded.get(id);
+  const diagram = loadedDiagram(id);
   const dialog = zoomEl();
   if (!id || !diagram || !dialog) return;
   const steps = validSteps(diagram);
