@@ -1,6 +1,6 @@
 // Opens the site in a real browser and uses it the way a visitor would: the sidebar and its fold, Curriculum home, a technique,
 // search, progress, the tree, sharing, no coach's tools signed out (#lesson and #method go to the first page), past weeks and theme,
-// previous / next and swiping in a technique (tests/smoke-usability.mjs: what a technique's sheet and search show), step-by-step diagrams (stepping, PT/EN captions, all-steps toggle, zoom, and hiding per move or site-wide), notes, the "new" dot on This week, the belt filter, the cookie bar and
+// previous / next and swiping in a technique (tests/smoke-usability.mjs: what a technique's sheet and search show), step-by-step diagrams (stepping, PT/EN captions, all-steps toggle, zoom, and hiding per move or site-wide), browser-only accessibility profiles (Accessible / Standard toggle, adaptive diagrams and notes, step preservation, and fallback), notes, the "new" dot on This week, the belt filter, the cookie bar and
 // Google Analytics (answered here, never the real one), the kids' class (tests/smoke-kids.mjs), the TV screen of the games on the TV (tests/smoke-tv.mjs), the privacy page and "Clear this browser", a prepared next week taking over on its date, the site's data arriving late while someone types, uses a menu, has the focus somewhere or has started on the first page,
 // the back button, the phone's bottom bar and part switcher, both languages, the admin page, robots.txt and the "noai"
 // tags; on the published site also the X-Robots-Tag headers, and that the tests' ?emulators= address does nothing
@@ -140,7 +140,7 @@ await step('the page loads with its sidebar, in English for an English browser, 
   assert.ok(await page.locator('#sidebar .side-parts a').count() > 4, 'parts of the fight');
   assert.ok(!(await page.locator('#bottomBar').isVisible()), 'no bottom bar on a wide screen');
   const loaded = await page.evaluate(() => performance.getEntriesByType('resource').map((entry) => entry.name.split('/').pop()));
-  for (const lazy of ['lesson.js', 'designer.js', 'tv.js', 'kids.js', 'privacy.js']) {
+  for (const lazy of ['lesson.js', 'designer.js', 'tv.js', 'kids.js', 'privacy.js', 'adaptive.js', 'adaptive.json']) {
     assert.ok(!loaded.includes(lazy), `ordinary adult visit does not load ${lazy}`);
   }
 });
@@ -713,6 +713,90 @@ await step('hidden diagrams (per move or site-wide) stay hidden from visitors an
   await globalHidden.context().close();
 });
 
+await step('accessibility choice stays browser-only, switches Accessible / Standard diagrams and notes, and keeps step index', async () => {
+  const technique = 'bottom-triangle';
+  const img = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==';
+  const stdSteps = [
+    { image: img, pt: 'Padrão 1', en: 'Standard step 1' },
+    { image: img, pt: 'Padrão 2', en: 'Standard step 2' },
+  ];
+  const akSteps = [
+    { image: img, pt: 'Adaptado AK 1', en: 'Adaptive AK step 1' },
+    { image: img, pt: 'Adaptado AK 2', en: 'Adaptive AK step 2' },
+  ];
+  const techniques = { [technique]: { diagram: true, adaptDiagrams: { ak: true } } };
+  const visit = await openLate(`/#t-${technique}`, 'en-US', {}, {
+    stored: {
+      'site/media': firestoreFields({ techniques }),
+      [`diagrams/${technique}`]: firestoreFields({ steps: stdSteps }),
+      [`diagrams/${technique}--ak`]: firestoreFields({ steps: akSteps }),
+    },
+    kept: { 'sg-site-media': JSON.stringify({ at: 0, value: { techniques } }) },
+  });
+  await visit.release();
+  await visit.locator('#panelDiagram .step-diagram').waitFor({ timeout: 5000 });
+  assert.equal(await visit.locator('#panel [data-accessible-view]').count(), 0, 'no Accessible/Standard toggle until a profile is picked');
+  assert.equal(await visit.locator('#panel .adapt-note').count(), 0);
+  assert.match(await visit.locator('#panelDiagram .step-caption').textContent(), /Standard step 1/);
+
+  // Pick Above knee in the account menu: stored only in sg-accessibility, never in sg-settings.
+  await visit.locator('#panelClose').click();
+  await visit.locator('#account').click();
+  assert.equal(await visit.locator('#accountMenu [data-accessibility-choice]').count(), 4);
+  await visit.locator('#accountMenu [data-accessibility-choice="ak"]').click();
+  assert.equal(await visit.locator('#accountMenu [data-accessibility-choice="ak"]').getAttribute('aria-checked'), 'true');
+  assert.equal(await visit.locator('#accountMenu').isVisible(), true, 'account menu stays open');
+  assert.equal(await visit.evaluate(() => localStorage.getItem('sg-accessibility')), 'ak');
+  assert.equal(await visit.evaluate(() => JSON.parse(localStorage.getItem('sg-settings') || '{}').accessibility), undefined, 'never stored in sg-settings');
+  await visit.keyboard.press('Escape');
+
+  // Re-open the technique: defaults to Accessible view with adaptive diagram + adaptation note.
+  await visit.locator(`main [data-technique="${technique}"]`).first().click();
+  await visit.locator('#panel .adapt-note').waitFor({ timeout: 5000 });
+  assert.equal(await visit.locator('#panel [data-accessible-view="accessible"]').getAttribute('aria-pressed'), 'true');
+  assert.equal(await visit.locator('#panel [data-accessible-view="standard"]').getAttribute('aria-pressed'), 'false');
+  await until(async () => /Adaptive AK step 1/.test(await visit.locator('#panelDiagram .step-caption').textContent()), 'loads adaptive AK diagram');
+  // Advance to step 2, flip to Standard, confirm step 2 is preserved and note hides.
+  await visit.locator('#panelDiagram [data-diagram-step="1"]').click();
+  assert.match(await visit.locator('#panelDiagram .step-caption').textContent(), /Adaptive AK step 2/);
+  await visit.locator('#panel [data-accessible-view="standard"]').click();
+  assert.equal(await visit.locator('#panel [data-accessible-view="standard"]').getAttribute('aria-pressed'), 'true');
+  assert.equal(await visit.locator('#panel .adapt-note').count(), 0, 'adaptation note hidden in Standard view');
+  await until(async () => /Standard step 2/.test(await visit.locator('#panelDiagram .step-caption').textContent()), 'switches to Standard diagram at step 2');
+  assert.equal((await visit.locator('#panelDiagram .step-count').textContent()).trim(), '2 / 2');
+  // Flip back to Accessible: cached without another Firestore read.
+  await visit.locator('#panel [data-accessible-view="accessible"]').click();
+  await visit.locator('#panel .adapt-note').waitFor();
+  await until(async () => /Adaptive AK step 2/.test(await visit.locator('#panelDiagram .step-caption').textContent()), 'returns to cached AK diagram at step 2');
+  assert.deepEqual(
+    visit.reads.filter((name) => name.startsWith('diagrams/')).sort(),
+    [`diagrams/${technique}`, `diagrams/${technique}--ak`].sort(),
+    'each diagram read once',
+  );
+
+  // Switch to Below knee (no adaptDiagrams.bk seeded): falls back cleanly to standard diagram while keeping BK note.
+  await visit.locator('#panelClose').click();
+  await visit.locator('#account').click();
+  await visit.locator('#accountMenu [data-accessibility-choice="bk"]').click();
+  await visit.keyboard.press('Escape');
+  await visit.locator(`main [data-technique="${technique}"]`).first().click();
+  await visit.locator('#panel .adapt-note').waitFor();
+  assert.match(await visit.locator('#panel .adapt-note h5').textContent(), /Below knee/);
+  await until(async () => /Standard step 2/.test(await visit.locator('#panelDiagram .step-caption').textContent()), 'falls back cleanly when profile diagram is absent');
+
+  // Tap Below knee again to clear: toggle and adaptation note disappear.
+  await visit.locator('#panelClose').click();
+  await visit.locator('#account').click();
+  await visit.locator('#accountMenu [data-accessibility-choice="bk"]').click();
+  assert.equal(await visit.evaluate(() => localStorage.getItem('sg-accessibility')), null);
+  await visit.keyboard.press('Escape');
+  await visit.locator(`main [data-technique="${technique}"]`).first().click();
+  await visit.locator('#panelDiagram .step-diagram').waitFor();
+  assert.equal(await visit.locator('#panel [data-accessible-view]').count(), 0);
+  assert.equal(await visit.locator('#panel .adapt-note').count(), 0);
+  await visit.context().close();
+});
+
 await step('a coach\'s link opened before the account is known waits for it, then goes to the first page for someone signed out', async () => {
   // This browser was signed in before, and the account turns out to be signed out: its lesson leaves the device.
   // site/week arrives too, so the page really is drawn again.
@@ -1030,6 +1114,10 @@ await step('the privacy page opens from the sidebar and the account menu, and sa
   assert.match(words, /parent or guardian should set up a child’s account/);
   assert.match(words, /Each child signs in with a Google account of their own/);
   assert.match(words, /visits are not counted/);
+  assert.match(words, /Your accessibility choice/);
+  assert.match(words, /We do not collect accessibility information/);
+  assert.match(words, /never sent to our servers/);
+  assert.match(words, /never shown to coaches/);
   await visit.locator('#sidebar a[href="#curriculum"]').click();
   await visit.locator('main .part-card').first().waitFor();
   await visit.locator('#account').click();
@@ -1046,19 +1134,24 @@ await step('signed out, "Clear this browser" asks first, then clears the tree, p
   await visit.locator(`[data-progress="${marked}:done"]`).click();
   await visit.fill('#noteBox', 'Keep the elbows in');
   await visit.locator('#panelClose').click();
-  await visit.goto(`${address}/#privacy`);
+  await visit.locator('#account').click();
+  await visit.locator('#accountMenu [data-accessibility-choice="ak"]').click();
+  await visit.locator('#accountMenu a[href="#privacy"]').click();
   await visit.locator('[data-delete-data="ask"]').click();
   await visit.locator('[data-delete-data="no"]').click();
   assert.equal((await visit.locator('#sidebar .navcount').textContent()).trim(), '1', 'cancel keeps everything');
+  assert.equal(await visit.evaluate(() => localStorage.getItem('sg-accessibility')), 'ak', 'cancel keeps accessibility choice');
   await visit.locator('[data-delete-data="ask"]').click();
   await visit.locator('[data-delete-data="yes"]').click();
   await visit.locator('#deleteStatus', { hasText: 'no longer keeps' }).waitFor();
   assert.equal((await visit.locator('#sidebar .navcount').textContent()).trim(), '');
+  assert.equal(await visit.evaluate(() => localStorage.getItem('sg-accessibility')), null, 'Clear this browser removes accessibility choice');
   await visit.reload();
   await visit.goto(`${address}/#t-${marked}`);
   await visit.locator('#panel #noteBox').waitFor();
   assert.equal(await visit.locator('#noteBox').inputValue(), '');
   assert.notEqual(await visit.locator(`[data-progress="${marked}:done"]`).getAttribute('aria-pressed'), 'true');
+  assert.equal(await visit.locator('#panel [data-accessible-view]').count(), 0);
 });
 
 await step('a prepared next week takes over on its start date, not before', async () => {
@@ -1088,6 +1181,7 @@ await step('a Portuguese browser gets Portuguese, the privacy page too', async (
   const visit = await open('/#privacy', 'pt-BR');
   await visit.locator('main h2', { hasText: 'Privacidade e seus dados' }).waitFor();
   assert.match(await visit.locator('main').textContent(), /menos as anotações/);
+  assert.match(await visit.locator('main').textContent(), /Sua escolha de acessibilidade[\s\S]*Não coletamos informações de acessibilidade/);
   assert.match(await visit.locator('main').textContent(), /Estatísticas de visitas e cookies/);
   assert.match(await visit.locator('main').textContent(), /Para a turma kids[\s\S]*não pergunta a idade nem a data de nascimento[\s\S]*pai, mãe ou responsável[\s\S]*as visitas não são contadas/);
   assert.match(await visit.locator('main').textContent(), /opcional e fica desligado até você aceitar/);

@@ -1,7 +1,7 @@
 import { findTechnique, belts, kidsBelts } from './content.js';
 import { signIn, loadPastWeeks } from './firebase.js';
 import { saveVideo, removeDiagram, saveDiagramHidden } from './firebase-media.js';
-import { settings, changeSettings, toggleFavorite, markProgress } from './settings.js';
+import { settings, changeSettings, toggleFavorite, markProgress, accessibilityProfile, setAccessibility } from './settings.js';
 import { state } from './state.js';
 import { t, text } from './strings.js';
 import { toggleParts, openMenu, closeMenus } from './nav.js';
@@ -11,7 +11,7 @@ import { sendWaiting } from './notes.js';
 import { youtubeId, videoPlayer } from './media.js';
 import { closeDeletionNote, signOutOnPurpose } from './delete-data.js';
 import { chooseCookies, reopenCookieChoice, followAudience } from './analytics.js';
-import { features, loadKidsFeature } from './features.js';
+import { features, loadKidsFeature, loadAdaptiveFeature } from './features.js';
 import { $, isPage, firstPage, adultPage, renderHeader, renderNavigation, renderCookieBar, render, search } from './page.js';
 
 // What each button and link on the site's page does (clickActions, for the click listener in js/page-events.js),
@@ -195,6 +195,20 @@ export const clickActions = [
     render();
     redrawPanel('#panelClose');
     if (!$('accountMenu').hidden) $('accountMenu').querySelector(`[data-belt-choice="${belt}"]`)?.focus();
+  }],
+  ['[data-accessibility-choice]', (el) => {
+    const profile = el.dataset.accessibilityChoice;
+    const next = accessibilityProfile() === profile ? '' : profile;
+    setAccessibility(next);
+    state.accessibleView = true;
+    renderHeader();
+    redrawPanel(null);
+    if (next && !features.adaptive) loadAdaptiveFeature().then(() => redrawPanel(null)).catch((error) => console.error(error));
+    if (!$('accountMenu').hidden) $('accountMenu').querySelector(`[data-accessibility-choice="${profile}"]`)?.focus();
+  }],
+  ['[data-accessible-view]', (el) => {
+    state.accessibleView = el.dataset.accessibleView === 'accessible';
+    redrawPanel(`[data-accessible-view="${el.dataset.accessibleView}"]`);
   }],
   ['[aria-haspopup="menu"]', (el) => (el.getAttribute('aria-expanded') === 'true' ? closeMenus() : openMenu(el))],
   ['#signIn', () => { closeMenus(); signIn().catch(() => alert(t('signInFailed'))); }],

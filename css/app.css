@@ -250,7 +250,7 @@ a.primary{text-decoration:none;display:inline-block}
     width:min(760px,calc(100% - 32px));padding:22px 28px 32px;border:1px solid var(--line);border-radius:16px}
   .panel-top{top:-22px;z-index:2;margin-top:-12px;padding:12px 0 6px}
   .panel .from{margin-bottom:10px}
-  .panel>p,.panel .steplist,.panel .notebox{max-width:74ch}
+  .panel>p,.panel .steplist,.panel .notebox,.panel .adapt-note{max-width:74ch}
   .panel .media-admin{max-width:680px}
   .video{max-width:860px}
   .step-diagram{--step-h:clamp(330px,calc(100dvh - 455px),660px);padding:14px 16px}
@@ -337,6 +337,11 @@ a.primary{text-decoration:none;display:inline-block}
 .legend .belt + .belt{margin-left:-4px}
 .swatch .belt{width:18px;height:18px}
 .menu-belts{border-bottom:0;margin-bottom:0}
+.menu-accessibility{border-bottom:0;margin-bottom:0}
+.menu-accessibility .chipbtn[aria-checked="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.acc-toggle{margin:10px 0 4px}
+.adapt-note{margin:12px 0 6px;padding:10px 14px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;background:var(--surface-2)}
+.adapt-note h5{margin:0 0 4px;color:var(--accent)}
 .belt-filter{margin:-4px 0 14px}
 .belt-hint{margin:-4px 0 14px;font-size:13.5px}
 /* previous and next inside an open technique */

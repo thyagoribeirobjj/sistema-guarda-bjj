@@ -68,6 +68,8 @@ export const themes = ['dark', 'light', 'orange', 'gold', 'royal', 'emerald'];
 // The class someone trains in ("I train in"): 'adult' is the site as it always was.
 export const audiences = ['kids', 'adult', 'both'];
 // firestore.rules lists these four again (a person's settings); tests/rules-lists.mjs checks that they agree.
+// Unilateral accessibility profiles (browser-only in localStorage, never stored in Firestore).
+export const accessibilityProfiles = ['ak', 'bk', 'ae', 'be'];
 
 // The kids' worlds, challenges and levels (data/kids.json), read only by someone who trains in the kids class (or both).
 export const kids = { worlds: [], challenges: [], levels: [], loaded: false };
