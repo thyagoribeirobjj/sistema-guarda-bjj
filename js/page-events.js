@@ -2,8 +2,8 @@ import { saveDiagram, saveMinBelt } from './firebase-media.js';
 import { state } from './state.js';
 import { t } from './strings.js';
 import { closeMenus, openedMenu, moveInMenu } from './nav.js';
-import { redrawPanel, closePanel, panelOpen, stepPanel, typing } from './panel.js';
-import { diagramZoomOpen, stepDiagram, closeDiagramZoom } from './diagram.js';
+import { redrawPanel, closePanel, panelOpen, stepPanel, pickWhereGroup, typing } from './panel.js';
+import { diagramZoomOpen, stepDiagram } from './diagram.js';
 import { changeNote } from './notes.js';
 import { shrinkImage } from './media.js';
 import { features } from './features.js';
@@ -30,7 +30,6 @@ document.addEventListener('click', (event) => {
     return;
   }
   if (outsideMenus(event.target)) closeMenus();
-  if (event.target.id === 'diagramZoom') { closeDiagramZoom(); return; }
   for (const [selector, action] of clickActions) {
     const element = event.target.closest(selector);
     if (element) { action(element); return; }
@@ -86,15 +85,37 @@ document.addEventListener('keydown', (event) => {
     return;
   }
   if (!menuOpen && panelOpen() && (event.key === 'ArrowLeft' || event.key === 'ArrowRight') && !typing(event.target)) {
+    const tab = event.target.closest?.('[role="tab"][data-where-group]');
+    if (tab) {
+      const tabs = [...tab.closest('[role="tablist"]').querySelectorAll('[role="tab"]')];
+      const next = tabs[(tabs.indexOf(tab) + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+      event.preventDefault();
+      if (next) pickWhereGroup(next.dataset.whereGroup);
+      return;
+    }
     event.preventDefault();
     stepPanel(event.key === 'ArrowRight' ? 1 : -1);
     return;
   }
   if (event.key !== 'Escape') return;
   if (menuOpen) closeMenus(true);
-  else if (panelOpen()) closePanel();
+  else if (panelOpen()) { event.preventDefault(); closePanel(); }
   else if (state.search) search('');
 });
+
+// Fallback for Safari where <dialog closedby="any"> is not yet supported: require press and release outside
+// the dialog box so dragging a text selection onto the backdrop does not dismiss it.
+if (!('closedBy' in HTMLDialogElement.prototype)) {
+  const outside = (event, dialog) => {
+    const r = dialog.getBoundingClientRect();
+    return event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom;
+  };
+  for (const dialog of document.querySelectorAll('dialog[closedby="any"]')) {
+    let pressedOutside = false;
+    dialog.addEventListener('pointerdown', (event) => { pressedOutside = outside(event, dialog); });
+    dialog.addEventListener('pointerup', (event) => { if (pressedOutside && outside(event, dialog)) dialog.close(); });
+  }
+}
 
 // Tabbing out of a menu closes it.
 document.addEventListener('focusout', (event) => {

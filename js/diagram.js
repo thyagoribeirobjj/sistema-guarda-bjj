@@ -113,7 +113,7 @@ function renderSteps(id, steps) {
       const caption = stepCaption(id, step, index);
       const label = `${t('stepNumber')} ${index + 1}`;
       return html`<figure class="step-card"><button type="button" class="step-frame" data-diagram-zoom="${index}" aria-label="${t('zoomDiagram')}: ${label}">
-        <img src="${step.image}" alt="${caption || label}"><span class="step-badge" aria-hidden="true">${index + 1}</span></button>
+        <img src="${step.image}" alt="${caption || label}" decoding="async" ${index > 0 ? html`loading="lazy"` : ''}><span class="step-badge" aria-hidden="true">${index + 1}</span></button>
         ${caption ? html`<figcaption class="step-caption">${caption}</figcaption>` : ''}</figure>`;
     });
     return html`<div class="step-diagram">${header}<div class="step-all">${cards}</div></div>`;
@@ -123,11 +123,11 @@ function renderSteps(id, steps) {
   const label = `${t('stepNumber')} ${view.index + 1}`;
   const thumbs = steps.length > 1 ? html`<div class="step-thumbs" role="group" aria-label="${t('steps')}">${
     steps.map((step, index) => html`<button type="button" class="step-thumb" data-diagram-go="${index}" aria-label="${t('stepNumber')} ${index + 1}" aria-current="${index === view.index ? 'step' : 'false'}">
-      <img src="${step.image}" alt=""><span class="step-badge" aria-hidden="true">${index + 1}</span></button>`)
+      <img src="${step.image}" alt="" decoding="async" ${index > 0 ? html`loading="lazy"` : ''}><span class="step-badge" aria-hidden="true">${index + 1}</span></button>`)
   }</div>` : '';
   return html`<div class="step-diagram">${header}
     <div class="step-stage"><button type="button" class="step-frame" data-diagram-zoom="${view.index}" aria-label="${t('zoomDiagram')}: ${label}">
-      <img src="${active.image}" alt="${caption || label}"><span class="step-badge" aria-hidden="true">${view.index + 1}</span></button></div>
+      <img src="${active.image}" alt="${caption || label}" decoding="async"><span class="step-badge" aria-hidden="true">${view.index + 1}</span></button></div>
     ${caption ? html`<p class="step-caption">${caption}</p>` : ''}
     ${steps.length > 1 ? html`<div class="step-nav">
       <button type="button" class="step" data-diagram-step="-1" aria-label="${t('prevStep')}" ${view.index === 0 ? 'disabled' : ''}>‹</button>
@@ -148,7 +148,7 @@ function renderSlot(id, diagram) {
   }
   const src = validSrc(diagram?.image);
   if (src) {
-    slot.innerHTML = html`<button type="button" class="step-frame single-frame" data-diagram-zoom="0" aria-label="${t('zoomDiagram')}"><img src="${src}" alt="${t('diagram')}"></button>`;
+    slot.innerHTML = html`<button type="button" class="step-frame single-frame" data-diagram-zoom="0" aria-label="${t('zoomDiagram')}"><img src="${src}" alt="${t('diagram')}" decoding="async"></button>`;
   }
 }
 

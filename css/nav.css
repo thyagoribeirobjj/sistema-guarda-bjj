@@ -30,7 +30,7 @@
 .switch-part{flex:1 1 auto;min-width:0;display:inline-flex;align-items:center;justify-content:flex-end;gap:6px;min-height:40px;padding:0 4px 0 8px;border:0;border-radius:8px;background:none;
   color:var(--ink);font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:.03em;text-transform:uppercase;cursor:pointer}
 .switch-part span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.switch-part[aria-expanded="true"]{color:var(--accent)}
+.switch-part[aria-expanded="true"]{color:var(--accent-text)}
 .part-menu{left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));top:calc(100% + 4px);width:auto}
 /* the open menu covers the bottom bar, so all of it shows on a short screen */
 .switcher:has(.part-menu:not([hidden])){z-index:17}
@@ -80,7 +80,7 @@
   padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));background:var(--surface);border-top:1px solid var(--line);box-shadow:var(--shadow);font-size:14px}
 .cookiebar[hidden]{display:none}
 .cookiebar p{flex:1 1 260px;margin:0}
-.cookiebar a{color:var(--accent)}
+.cookiebar a{color:var(--accent-text)}
 .cookie-actions{display:flex;gap:8px}
 .cookie-actions .chipbtn{min-width:96px;font-weight:600}
 body:has(.cookiebar:not([hidden])) .layout>main{padding-bottom:calc(56px + env(safe-area-inset-bottom,0px) + 180px)}
@@ -89,3 +89,7 @@ body:has(.cookiebar:not([hidden])) .layout>main{padding-bottom:calc(56px + env(s
   body:has(.cookiebar:not([hidden])) .layout>main{padding-bottom:200px}
 }
 @media (pointer:coarse){.cookie-actions .chipbtn{min-height:44px}}
+@media (forced-colors:active){
+  .sidebar [aria-current="page"]{border-left:3px solid Highlight;box-shadow:none}
+  .bottombar [aria-current="page"]::before{background:Highlight}
+}

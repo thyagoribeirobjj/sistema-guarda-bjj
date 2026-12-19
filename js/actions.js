@@ -176,7 +176,7 @@ export const clickActions = [
   }],
   ['[data-remove-diagram]', (el) => changeMedia(el.dataset.removeDiagram, 'diagram', async () => { await removeDiagram(el.dataset.removeDiagram); return null; })],
   ['#panelBack', panelBack],
-  ['#panelClose, #scrim', () => closePanel()],
+  ['#panelClose', () => closePanel()],
   // The menu stays open so several themes can be tried.
   ['[data-theme-choice]', (el) => {
     changeSettings({ theme: el.dataset.themeChoice });

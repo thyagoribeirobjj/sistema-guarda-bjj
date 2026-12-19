@@ -785,7 +785,7 @@ await step('accessibility choice stays browser-only, switches Accessible / Stand
   await visit.keyboard.press('Escape');
   await visit.locator(`main [data-technique="${technique}"]`).first().click();
   await visit.locator('#panel .adapt-note').waitFor();
-  assert.match(await visit.locator('#panel .adapt-note h5').textContent(), /Below knee/);
+  assert.match(await visit.locator('#panel .adapt-note h3').textContent(), /Below knee/);
   await until(async () => /Standard step 2/.test(await visit.locator('#panelDiagram .step-caption').textContent()), 'falls back cleanly when profile diagram is absent');
 
   // Tap Below knee again to clear: toggle and adaptation note disappear.

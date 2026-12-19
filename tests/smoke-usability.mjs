@@ -46,7 +46,7 @@ export async function usabilitySteps({ open, step }) {
     const visit = await open('/#top', 'en-US', phone);
     await visit.locator('main .tech').nth(1).tap();
     await visit.locator('#panel [data-step="1"]').waitFor();
-    const order = await visit.locator('#panel h5').evaluateAll((headings) => headings.map((heading) => heading.textContent.trim()));
+    const order = await visit.locator('#panel h3').evaluateAll((headings) => headings.map((heading) => heading.textContent.trim()));
     assert.ok(order.indexOf('My notes') > order.indexOf('How to drill') && order.indexOf('How to drill') > order.indexOf('What it is'), `the order: ${order.join(', ')}`);
     assert.ok(await visit.evaluate(() => {
       const panel = document.getElementById('panel');

@@ -19,24 +19,34 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" media="print" id="fontsCss">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap"></noscript>
 <link rel="stylesheet" href="css/theme.css">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/nav.css">
-<link rel="stylesheet" href="css/kids.css">
-<link rel="stylesheet" href="css/tv.css">
 <script src="js/theme.js"></script>
 <link rel="preload" href="data/content.json" as="fetch" crossorigin>
 <link rel="preload" href="data/curriculum.json" as="fetch" crossorigin>
 <link rel="preload" href="data/schedule.json" as="fetch" crossorigin>
+<link rel="modulepreload" href="js/content.js">
+<link rel="modulepreload" href="js/page.js">
+<link rel="modulepreload" href="js/views.js">
+<link rel="modulepreload" href="js/nav.js">
+<link rel="modulepreload" href="js/strings.js">
+<link rel="modulepreload" href="js/settings.js">
+<link rel="modulepreload" href="js/panel.js">
+<link rel="modulepreload" href="js/firebase.js">
 <script type="module" src="js/app.js"></script>
 </head>
 <body>
+<a class="skip-link visually-hidden" id="skipLink" href="#main">Pular para o conteúdo</a>
 <header class="site-header">
   <div class="wrap wide">
     <div class="bar">
       <div class="brand"><img class="logo" src="img/logo.svg" alt="" width="30" height="30"><h1 id="appTitle">Sistema Guarda</h1></div>
-      <input type="search" class="search" id="search" placeholder="Buscar técnica" aria-label="Buscar técnica" autocomplete="off" enterkeyhint="search">
+      <search class="search-wrap"><input type="search" class="search" id="search" placeholder="Buscar técnica" aria-label="Buscar técnica" autocomplete="off" enterkeyhint="search"></search>
       <div class="tools">
         <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt">PT</button><button type="button" data-lang="en">EN</button></div>
         <div class="account-wrap">
@@ -47,16 +57,15 @@
     </div>
   </div>
 </header>
-<nav class="switcher" id="switcher" hidden></nav>
+<nav class="switcher" id="switcher" aria-label="Partes da luta" hidden></nav>
 <div class="layout wrap wide">
-  <nav class="sidebar" id="sidebar" aria-label="Navegação"></nav>
+  <nav class="sidebar" id="sidebar" aria-label="Principal"></nav>
   <main id="main"></main>
 </div>
-<nav class="bottombar" id="bottomBar" aria-label="Navegação"></nav>
+<nav class="bottombar" id="bottomBar" aria-label="Atalhos"></nav>
 <section class="cookiebar" id="cookieBar" aria-label="Cookies" hidden></section>
-<div class="scrim" id="scrim" hidden></div>
-<aside class="panel" id="panel" tabindex="-1" hidden role="dialog" aria-modal="true" aria-labelledby="panelTitle"></aside>
-<dialog class="tv-sheet" id="tvSheet" aria-labelledby="tvTitle"></dialog>
-<dialog class="diagram-zoom" id="diagramZoom" aria-label="Diagrama"></dialog>
+<dialog class="panel" id="panel" closedby="any" aria-labelledby="panelTitle"></dialog>
+<dialog class="tv-sheet" id="tvSheet" closedby="any" aria-labelledby="tvTitle"></dialog>
+<dialog class="diagram-zoom" id="diagramZoom" closedby="any" aria-label="Diagrama"></dialog>
 </body>
 </html>

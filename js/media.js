@@ -24,12 +24,12 @@ export function youtubeId(text) {
 export function videoPreview(videoId) {
   if (!validId.test(videoId || '')) return '';
   return html`<button type="button" class="video" data-play="${videoId}" aria-label="${t('playVideo')}">
-    <img src="https://i.ytimg.com/vi/${videoId}/hqdefault.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true">▶</span></button>`;
+    <img src="https://i.ytimg.com/vi/${videoId}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async"><span class="play" aria-hidden="true">▶</span></button>`;
 }
 
 export function videoPlayer(videoId) {
   if (!validId.test(videoId || '')) return '';
-  return html`<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0" title="${t('video')}"
+  return html`<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0" title="${t('video')}" loading="lazy"
     allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
 }
 
