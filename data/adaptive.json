@@ -57,12 +57,12 @@
     },
     "stand_self_defense": {
       "ak": {
-        "pt": "Treine a defesa em base sentada, ajoelhada ou em clinch curto usando a perna inteira como apoio principal; feche a distância em vez de recuar passo a passo.",
-        "en": "Drill the defense from a seated, kneeling, or tight clinch base anchored on your intact leg; close distance rather than stepping backward."
+        "pt": "Diagrama de referência em pé mantido. Treine esta defesa em base sentada, ajoelhada ou em clinch curto apoiado na perna inteira; feche a distância ou domine as pegadas em vez de recuar passo a passo.",
+        "en": "Standing reference diagram shown. Drill this defense from a seated, kneeling, or tight clinch base anchored on your intact leg; close distance or control the grips rather than stepping backward."
       },
       "bk": {
-        "pt": "Mantenha o peso sobre a perna inteira e encurte a distância com clinch firme em vez de passos longos; proteja o joelho residual nas mudanças de nível.",
-        "en": "Keep your weight stacked over your intact leg and close into a tight clinch instead of long backsteps; protect your residual knee on level changes."
+        "pt": "Diagrama de referência em pé mantido. Mantenha o peso sobre a perna inteira ou treine em base ajoelhada/clinch em vez de passos longos para trás, protegendo o joelho residual nas mudanças de nível.",
+        "en": "Standing reference diagram shown. Keep your weight over your intact leg or drill from a kneeling/clinch base instead of long backsteps, protecting your residual knee on level changes."
       },
       "ae": {
         "pt": "Lidere com a cabeça, o ombro e o braço inteiro para fechar a distância e controlar o pescoço ou o pulso do parceiro sem depender de duas mãos.",
@@ -75,12 +75,12 @@
     },
     "stand_bearhug_headlock": {
       "ak": {
-        "pt": "Baixe o quadril imediatamente sobre a perna inteira, gire o tronco para aliviar a pressão e leve o parceiro para o chão sobre o seu quadril.",
-        "en": "Drop your hips immediately over your intact leg, turn your torso to relieve the squeeze, and bring your partner down onto your hips."
+        "pt": "Diagrama de referência em pé mantido. A partir de base sentada, ajoelhada ou em clinch, baixe o peso imediatamente, gire o tronco para aliviar o aperto e leve o parceiro para o tatame.",
+        "en": "Standing reference diagram shown. From a seated, kneeling, or clinch base, drop your weight immediately, turn your torso to relieve the squeeze, and off-balance your partner down onto the mat."
       },
       "bk": {
-        "pt": "Abaixe a base carregando o peso no pé inteiro e use o joelho do outro lado atrás da perna do parceiro para quebrar o equilíbrio.",
-        "en": "Lower your base onto your intact foot and wedge your other knee behind your partner’s leg to break their balance."
+        "pt": "Diagrama de referência em pé mantido. Abaixe a base sobre a perna inteira (ou treine ajoelhado) e use o outro joelho atrás da perna do parceiro para quebrar o equilíbrio.",
+        "en": "Standing reference diagram shown. Lower your base over your intact leg (or drill from kneeling) and wedge your other knee behind your partner’s leg to break their balance."
       },
       "ae": {
         "pt": "Use o queixo, a cabeça e o ombro para abrir espaço no pescoço enquanto o braço inteiro busca a cintura, o joelho ou o pulso que aperta.",
@@ -111,12 +111,12 @@
     },
     "takedown_throw": {
       "ak": {
-        "pt": "Prefira entradas baixas a partir da guarda sentada, ajoelhada ou puxada direta de guarda em vez de giros em um pé só; desequilibre primeiro com as pegadas.",
-        "en": "Favor low entries from a seated, kneeling, or direct guard-pull position instead of single-leg standing pivots; off-balance with your grips first."
+        "pt": "Diagrama de referência em pé mantido. Prefira entradas baixas a partir da guarda sentada, ajoelhada ou puxada direta de guarda em vez de giros em pé em uma perna só; desequilibre primeiro com pegadas firmes.",
+        "en": "Standing reference diagram shown. Favor low entries from seated guard, kneeling, or a direct guard pull rather than standing single-leg pivots; off-balance with strong upper-body grips first."
       },
       "bk": {
-        "pt": "Use a perna inteira como base de giro e encurte a distância com clinch de tronco; substitua varridas fundas do lado menor por bloqueio de joelho ou entrada de cintura.",
-        "en": "Pivot on your intact leg and close into an upper-body clinch; replace deep foot sweeps on the shorter side with a knee block or body lock."
+        "pt": "Diagrama de referência em pé mantido. Treine entradas baixas em clinch ou puxadas de guarda a partir da perna inteira, substituindo varridas fundas do lado menor por bloqueio de joelho ou abraço de cintura.",
+        "en": "Standing reference diagram shown. Drill low-base clinch entries or guard pulls off your intact leg, replacing deep foot sweeps on the shorter side with a knee block or body lock."
       },
       "ae": {
         "pt": "Coloque o braço inteiro fundo na gola ou nas costas e cole a cabeça no peito do parceiro para gerar desequilíbrio com o quadril, sem depender de duas mangas.",
@@ -291,12 +291,12 @@
     },
     "sub_triangle": {
       "ak": {
-        "pt": "Em vez de tentar fechar o cadeado com os tornozelos, use a perna inteira cruzada no pescoço para cortar o ângulo e transicione direto para o armlock, estrangulamento de gola ou raspagem.",
-        "en": "Instead of hunting a figure-four ankle lock, use your intact leg across the neck to cut a sharp angle and flow straight into an armbar, collar choke, or sweep."
+        "pt": "Use o triângulo assistido com as mãos: controle um braço, passe a perna inteira sobre o pescoço e o ombro do parceiro, segure o próprio tornozelo com a mão oposta para travar o estrangulamento e puxe a frente do joelho de volta para o seu peito com a mão do mesmo lado para impedir que o joelho torça.",
+        "en": "Use a hand-assisted triangle: control one arm, throw your intact leg over your partner’s neck and shoulder, grab your intact ankle with your opposite hand to lock the choke, and cup the front of your intact knee with your near hand pulling it back toward your chest so it cannot twist."
       },
       "bk": {
-        "pt": "Corte bem o ângulo de 90 graus para a perna inteira morder o pescoço enquanto o joelho do lado menor aperta o ombro do parceiro para dentro — ou gire direto para o armlock.",
-        "en": "Cut a sharp 90-degree angle so your intact leg bites across the neck while your shorter knee drives your partner’s shoulder inward — or pivot straight to the armbar."
+        "pt": "Use o triângulo assistido com as mãos: passe a perna inteira sobre o pescoço e o ombro do parceiro, segure o próprio tornozelo com a mão oposta para fechar o estrangulamento e estabilize o joelho de volta contra o peito com a mão do mesmo lado enquanto o outro joelho trava o ombro dele.",
+        "en": "Use a hand-assisted triangle: throw your intact leg over your partner’s neck and shoulder, grab your intact ankle with your opposite hand to lock the choke, and stabilize the front of your intact knee back toward your chest with your near hand while your other knee blocks their shoulder."
       },
       "ae": {
         "pt": "Puxe a cabeça do parceiro com a mão inteira enquanto corta o ângulo forte com o quadril; finalize apertando as coxas e puxando os dois calcanhares para baixo.",
@@ -748,12 +748,12 @@
     },
     "fund-judo-walks": {
       "ak": {
-        "pt": "Treine o deslocamento em base e postura a partir da sua base de treino (ajoelhado, sentado ou com apoio) focando no equilíbrio do tronco e na conexão das pegadas com o parceiro.",
-        "en": "Practice posture and grip movement from your training base (kneeling, seated, or supported), focusing on torso balance and staying connected to your partner’s movement."
+        "pt": "Diagrama de referência em pé mantido. Treine postura, movimentação de quadril e conexão de pegadas a partir da sua base habitual de treino (sentado ou ajoelhado) em vez de deslocamento em pé.",
+        "en": "Standing reference diagram shown. Practice posture, hip movement, and grip connection from your normal training base (seated or kneeling) rather than standing footwork."
       },
       "bk": {
-        "pt": "Mantenha o centro de gravidade baixo sobre a perna inteira, com deslocamentos curtos e joelhos flexionados, ou treine o ritmo de postura e pegadas a partir dos joelhos.",
-        "en": "Keep your center of gravity low over your intact leg with short, controlled shifts, or drill posture and grip timing from a kneeling base."
+        "pt": "Diagrama de referência em pé mantido. Mantenha o centro de gravidade baixo sobre a perna inteira com deslocamentos curtos, ou treine o ritmo de postura e pegadas a partir dos joelhos.",
+        "en": "Standing reference diagram shown. Keep your center of gravity low over your intact leg with short, controlled shifts, or drill posture and grip timing from a kneeling base."
       },
       "ae": {
         "pt": "Mantenha o passo curto sem cruzar os pés, coluna alinhada e a mão inteira conectada na gola ou manga enquanto o ombro residual acompanha o movimento do parceiro.",
