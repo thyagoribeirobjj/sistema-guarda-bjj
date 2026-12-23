@@ -1,12 +1,13 @@
+import { content } from './content.js';
 import { html } from './html.js';
 import { signIn, loadWeek, saveWeek, loadPastWeeks } from './firebase.js';
 import { signOutOnPurpose } from './delete-data.js';
 import { settings } from './settings.js';
 import { t } from './strings.js';
 import { translatedFields, translationPlan, answerPlan, handFixedAfter, writtenAfter, translationLabel } from './translation.js';
-import { localDate, firstStart, dateProblem, classOf } from './week.js';
+import { localDate, firstStart, dateProblem, classOf, hasClass, weekOn, scheduledWeek } from './week.js';
 import { page, accountLine, field } from './admin-page.js';
-import { fieldLabel, question, techniquePicker, chosenRow, showChosen, unpick, startFromPast, nextWeekStatus, dayName } from './admin-week-view.js';
+import { fieldLabel, question, techniquePicker, chosenRow, showChosen, unpick, startFromPast, nextWeekStatus, rotationStatus, dayName } from './admin-week-view.js';
 import { startPreparedWeek, fillTranslations, archiveIfNew } from './admin-saving.js';
 
 const main = document.getElementById('main');
@@ -14,6 +15,7 @@ const emptyClass = () => ({ weekOf: '', title: {}, note: {}, techniques: [], han
 const forms = { week: { saved: emptyClass(), draft: emptyClass(), basis: emptyClass() }, next: { saved: null, draft: emptyClass(), basis: emptyClass() } };
 let showing = 'week';
 let { saved, draft: week, basis } = forms.week;
+let storedAutoRotate;
 let writingIn = 'pt';
 const editing = new Set();
 let asking = null;
@@ -21,6 +23,26 @@ let saving = false;
 let confirmingCancel = false;
 let pastWeeks = null;
 const otherLanguage = () => (writingIn === 'pt' ? 'en' : 'pt');
+
+function withAutoRotate(doc, enabled) {
+  if (!enabled) return { ...doc, autoRotate: false };
+  return hasClass(doc) || doc.next ? doc : { ...doc, autoRotate: true };
+}
+
+function rotationState() {
+  const today = localDate();
+  const storedLike = {
+    ...forms.week.saved,
+    ...(forms.next.saved ? { next: forms.next.saved } : {}),
+    ...(storedAutoRotate !== undefined ? { autoRotate: storedAutoRotate } : {}),
+  };
+  return {
+    live: weekOn(storedLike, today, content.schedule).week,
+    autoRotate: storedAutoRotate !== false,
+    scheduled: scheduledWeek(content.schedule, today),
+    showingNext: showing === 'next',
+  };
+}
 
 function writingField(name, kind = 'text') {
   return html`${field(name, `${fieldLabel(name, showing === 'next')} (${writingIn.toUpperCase()})`, week[name]?.[writingIn] || '', kind)}${translationLine(name, kind)}`;
@@ -45,7 +67,7 @@ function showForm(email, status = '') {
   const next = showing === 'next';
   page(html`<p class="sect-sub">${t(next ? 'adminLeadNext' : 'adminLead')}</p>${accountLine(email)}
     <p class="actions"><a class="chipbtn plain" href="#tv">📺 ${t('runOnTv')}</a></p>
-    <div class="filters admin-forms" role="group">${formButtons}</div>${nextWeekStatus(next, saved, confirmingCancel)}
+    <div class="filters admin-forms" role="group">${formButtons}</div>${rotationStatus(rotationState())}${nextWeekStatus(next, saved, confirmingCancel)}
     <form class="form card" id="weekForm">
       <div class="field"><span class="lbl">${t('writingIn')}</span><div class="filters" role="group">${languageButtons}</div></div>
       ${startFromPast(pastWeeks)}
@@ -88,6 +110,7 @@ function showFormOf(which) {
 function useStored(stored) {
   const current = classOf(stored);
   const next = stored.next ? classOf(stored.next) : null;
+  storedAutoRotate = stored.autoRotate;
   forms.week = { saved: current, draft: current, basis: current };
   forms.next = { saved: next, draft: next || { ...emptyClass(), weekOf: firstStart(localDate(), current.weekOf) }, basis: next || emptyClass() };
   ({ saved, draft: week, basis } = forms[showing]);
@@ -160,14 +183,19 @@ async function save(answer) {
       return;
     }
     let archivedOk = true;
+    const keepAuto = stored.autoRotate !== false;
+    let nextDoc;
     if (showing === 'week') {
       archivedOk = await archiveIfNew(classOf(stored), doc);
-      await saveWeek(stored.next ? { ...doc, next: stored.next } : doc);
+      nextDoc = withAutoRotate(stored.next ? { ...doc, next: stored.next } : doc, keepAuto);
+      await saveWeek(nextDoc);
       forms.next.saved = stored.next ? classOf(stored.next) : null;
     } else {
-      await saveWeek({ ...classOf(stored), next: doc });
+      nextDoc = withAutoRotate({ ...classOf(stored), next: doc }, keepAuto);
+      await saveWeek(nextDoc);
       forms.week.saved = classOf(stored);
     }
+    storedAutoRotate = nextDoc.autoRotate;
     saved = doc;
     week = doc;
     basis = doc;
@@ -193,8 +221,9 @@ async function cancelNext() {
   try {
     const stored = await freshWeek();
     if (!stored) return;
-    await saveWeek(classOf(stored));
-    useStored(classOf(stored));
+    const nextDoc = withAutoRotate(classOf(stored), stored.autoRotate !== false);
+    await saveWeek(nextDoc);
+    useStored(nextDoc);
     showForm(main.dataset.email, t('nextCancelled'));
   } catch (error) {
     console.error(error);
@@ -226,6 +255,51 @@ function startFrom(past) {
     asking = null;
   }, t('filledFromPast'));
   document.getElementById('title').focus();
+}
+
+function loadFromRotation() {
+  let loaded = false;
+  redraw(() => {
+    const today = localDate();
+    const fallback = firstStart(today, forms.week.saved?.weekOf);
+    const target = showing === 'next' ? (/^\d{4}-\d{2}-\d{2}$/.test(week.weekOf) ? week.weekOf : fallback) : today;
+    const slot = scheduledWeek(content.schedule, target);
+    if (!slot) return;
+    loaded = true;
+    week = {
+      ...week,
+      weekOf: showing === 'next' ? target : slot.weekOf,
+      title: { pt: '', en: '', ...slot.title },
+      note: { pt: '', en: '', ...slot.note },
+      techniques: [...slot.techniques],
+    };
+    basis = { ...slot, handFixed: [] };
+    editing.clear();
+    asking = null;
+  }, t('filledFromRotation'));
+  if (loaded) document.getElementById('title').focus();
+}
+
+async function setAutoRotate(enabled) {
+  if (saving) return;
+  saving = true;
+  document.getElementById('status').textContent = t('saving');
+  try {
+    const stored = await freshWeek();
+    if (!stored) return;
+    const nextDoc = withAutoRotate({ ...classOf(stored), ...(stored.next ? { next: stored.next } : {}) }, enabled);
+    await saveWeek(nextDoc);
+    forms.week.saved = classOf(stored);
+    forms.next.saved = stored.next ? classOf(stored.next) : null;
+    storedAutoRotate = nextDoc.autoRotate;
+    redraw(() => {}, t(enabled ? 'rotationResumedDone' : 'rotationPausedDone'));
+  } catch (error) {
+    console.error(error);
+    document.getElementById('status').textContent = t('saveFailed');
+  } finally {
+    saving = false;
+  }
+  document.querySelector('[data-toggle-rotation]')?.focus();
 }
 
 main.addEventListener('submit', (event) => {
@@ -281,6 +355,9 @@ main.addEventListener('click', (event) => {
     }
   }
   if (event.target.closest('[data-reuse]')) showPastWeeks();
+  if (event.target.closest('[data-load-rotation]')) loadFromRotation();
+  const toggleRotation = event.target.closest('[data-toggle-rotation]');
+  if (toggleRotation) setAutoRotate(toggleRotation.dataset.toggleRotation === 'on');
   const unpicked = event.target.closest('[data-unpick]');
   if (unpicked) unpick(unpicked.dataset.unpick);
   if (answer) save(answer.dataset.answer);

@@ -1,7 +1,7 @@
 // Opens the site in a real browser and uses it the way a visitor would: the sidebar and its fold, Curriculum home, a technique,
 // search, progress, the tree, sharing, no coach's tools signed out (#lesson and #method go to the first page), past weeks and theme,
 // previous / next and swiping in a technique (tests/smoke-usability.mjs: what a technique's sheet and search show), step-by-step diagrams (stepping, PT/EN captions, all-steps toggle, zoom, and hiding per move or site-wide), notes, the "new" dot on This week, the belt filter, the cookie bar and
-// Google Analytics (answered here, never the real one), the kids' class (tests/smoke-kids.mjs), the TV screen of the games on the TV (tests/smoke-tv.mjs), the privacy page and "Clear this browser", a prepared next week taking over on its date, the site's data arriving late while someone types, uses a menu, has the focus somewhere or has started on the first page,
+// Google Analytics (answered here, never the real one), the kids' class (tests/smoke-kids.mjs), the TV screen of the games on the TV (tests/smoke-tv.mjs), the privacy page and "Clear this browser", a prepared next week taking over on its date and stale weeks rotating automatically from the repeating schedule, the site's data arriving late while someone types, uses a menu, has the focus somewhere or has started on the first page,
 // the back button, the phone's bottom bar and part switcher, both languages, the admin page, robots.txt and the "noai"
 // tags; on the published site also the X-Robots-Tag headers, and that the tests' ?emulators= address does nothing
 // there. A page that fails to load fails here.
@@ -19,6 +19,10 @@ import { tvSteps } from './smoke-tv.mjs';
 import { usabilitySteps } from './smoke-usability.mjs';
 import { routeAnalytics, hits as analyticsHits } from './analytics-fake.mjs';
 import { problems, step, until } from './browser.mjs';
+import { localDate, mondayOf, scheduledWeek } from '../js/week.js';
+
+const today = localDate();
+const currentMonday = mondayOf(today);
 
 const options = process.argv.slice(2);
 const codeFromAt = options.indexOf('--code-from');
@@ -558,7 +562,7 @@ await step('the site arriving late and changing the page leaves the focus on the
   // the sidebar, the bottom bar, the page and the account menu are all drawn again with something new in them.
   const technique = 'top-base';
   const stored = {
-    'site/week': firestoreFields({ weekOf: '2026-11-23', title: { pt: 'Postura', en: 'Posture' }, note: { pt: '', en: '' }, techniques: [technique] }),
+    'site/week': firestoreFields({ weekOf: currentMonday, title: { pt: 'Postura', en: 'Posture' }, note: { pt: '', en: '' }, techniques: [technique] }),
     'site/media': firestoreFields({ techniques: { [technique]: { minBelt: 'blue' } } }),
   };
   const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
@@ -581,7 +585,7 @@ await step('the site arriving late and changing the page leaves the focus on the
 });
 
 await step('on a phone: a week arriving after the person started leaves the first page alone; This week waits in the navigation', async () => {
-  const stored = { 'site/week': firestoreFields({ weekOf: '2026-11-23', title: { pt: 'Postura', en: 'Posture' }, note: { pt: '', en: '' }, techniques: ['top-base'] }) };
+  const stored = { 'site/week': firestoreFields({ weekOf: currentMonday, title: { pt: 'Postura', en: 'Posture' }, note: { pt: '', en: '' }, techniques: ['top-base'] }) };
   const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
   const firstPageShown = (visit) => visit.evaluate(() => ({ hash: location.hash, heading: document.querySelector('main h2')?.textContent }));
   const curriculum = { hash: '', heading: 'Curriculum' };
@@ -716,7 +720,7 @@ await step('hidden diagrams (per move or site-wide) stay hidden from visitors an
 await step('a coach\'s link opened before the account is known waits for it, then goes to the first page for someone signed out', async () => {
   // This browser was signed in before, and the account turns out to be signed out: its lesson leaves the device.
   // site/week arrives too, so the page really is drawn again.
-  const week = { weekOf: '2026-11-23', title: { pt: 'Postura', en: 'Posture' }, note: { pt: '', en: '' }, techniques: ['top-base'] };
+  const week = { weekOf: currentMonday, title: { pt: 'Postura', en: 'Posture' }, note: { pt: '', en: '' }, techniques: ['top-base'] };
   const lesson = { mod: 'top', dur: '90', items: [], game: '' };
   const visit = await openLate('/#lesson', 'en-US', {}, { stored: { 'site/week': firestoreFields(week) },
     kept: { 'sg-account': 'someone-signed-in-before', 'sg-settings': JSON.stringify({ lesson }) } });
@@ -734,8 +738,8 @@ await step('a coach\'s link opened before the account is known waits for it, the
 await step('a new class gets a dot on This week until it is opened; a first visit has none', async () => {
   const visit = await open('/#curriculum', 'en-US');
   await visit.locator('main .part-card').first().waitFor();
-  const keepWeek = (title) => visit.evaluate((value) => localStorage.setItem('sg-site-week', JSON.stringify({ at: Date.now(), value })),
-    { weekOf: '2026-11-23', title: { pt: title, en: title }, note: {}, techniques: ['top-base'] });
+  const keepWeek = (title) => visit.evaluate(([weekOf, value]) => localStorage.setItem('sg-site-week', JSON.stringify({ at: Date.now(), value: { weekOf, ...value } })),
+    [currentMonday, { title: { pt: title, en: title }, note: {}, techniques: ['top-base'] }]);
   const dot = visit.locator('#sidebar a[href="#semana"] .newdot');
   await keepWeek('Posture');
   await visit.reload();
@@ -748,7 +752,7 @@ await step('a new class gets a dot on This week until it is opened; a first visi
   await visit.locator('main .week-title', { hasText: 'Passing' }).waitFor();
   assert.equal(await dot.count(), 0, 'the dot goes once This week is open');
   const seen = await visit.evaluate(() => JSON.parse(localStorage.getItem('sg-settings')).seenWeek);
-  assert.match(seen, /^2026-11-23:[0-9a-z]+$/, 'kept with the settings, short enough for the account');
+  assert.match(seen, new RegExp(`^${currentMonday}:[0-9a-z]+$`), 'kept with the settings, short enough for the account');
   await visit.locator('#sidebar a[href="#curriculum"]').click();
   await visit.reload();
   await visit.locator('#sidebar a[href="#semana"]').waitFor();
@@ -1061,27 +1065,35 @@ await step('signed out, "Clear this browser" asks first, then clears the tree, p
   assert.notEqual(await visit.locator(`[data-progress="${marked}:done"]`).getAttribute('aria-pressed'), 'true');
 });
 
-await step('a prepared next week takes over on its start date, not before', async () => {
+await step('a prepared next week takes over on its start date, and an older week rotates automatically from the repeating schedule', async () => {
+  const schedule = await (await get('/data/schedule.json')).json();
+  const expectedAuto = scheduledWeek(schedule, today);
   const visit = await open('/#curriculum', 'en-US');
   await visit.locator('main .part-card').first().waitFor();
-  const keepWeek = (startsOn) => visit.evaluate(([date]) => localStorage.setItem('sg-site-week', JSON.stringify({ at: Date.now(), value: {
-    weekOf: '2026-11-23', title: { pt: 'Postura', en: 'Posture' }, note: {}, techniques: ['top-base'],
-    next: { weekOf: date, title: { pt: 'Raspagens', en: 'Sweeps' }, note: {}, techniques: ['top-base'] },
-  } })), [startsOn]);
-  await keepWeek('2999-12-27');
+  const keepWeek = (value) => visit.evaluate((doc) => localStorage.setItem('sg-site-week', JSON.stringify({ at: Date.now(), value: doc })), value);
+  const withNext = (startsOn, extra = {}) => ({
+    weekOf: currentMonday, title: { pt: 'Postura', en: 'Posture' }, note: {}, techniques: ['top-base'],
+    next: { weekOf: startsOn, title: { pt: 'Raspagens', en: 'Sweeps' }, note: {}, techniques: ['top-base'] },
+    ...extra,
+  });
+  await keepWeek(withNext('2999-12-27'));
   await visit.goto(`${address}/#semana`);
   await visit.reload();
   await visit.locator('main .week-title').waitFor();
   assert.equal((await visit.locator('main .week-title').textContent()).trim(), 'Posture', 'before the date: this week');
-  await keepWeek('2000-01-03');
+  await keepWeek(withNext('2000-01-03', { autoRotate: false }));
   await visit.reload();
   await visit.locator('main .week-title').waitFor();
-  assert.equal((await visit.locator('main .week-title').textContent()).trim(), 'Sweeps', 'on or after the date: the prepared week');
-  const today = await visit.evaluate(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
-  await keepWeek(today);
+  assert.equal((await visit.locator('main .week-title').textContent()).trim(), 'Sweeps', 'after the date with rotation paused: the prepared week');
+  await keepWeek(withNext(today));
   await visit.reload();
   await visit.locator('main .week-title').waitFor();
   assert.equal((await visit.locator('main .week-title').textContent()).trim(), 'Sweeps', 'on the start date itself');
+  // A stale manual week (from an earlier Mon-Sun week) automatically falls back to this week's scheduled rotation.
+  await keepWeek({ weekOf: '2000-01-03', title: { pt: 'Antiga', en: 'Stale class' }, note: {}, techniques: ['top-base'] });
+  await visit.reload();
+  await visit.locator('main .week-title').waitFor();
+  assert.equal((await visit.locator('main .week-title').textContent()).trim(), expectedAuto.title.en, 'stale week rotates to repeating schedule');
 });
 
 await step('a Portuguese browser gets Portuguese, the privacy page too', async () => {

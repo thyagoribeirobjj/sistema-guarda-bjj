@@ -1,5 +1,10 @@
 /* The admin page (admin.html only): this week or next week, the techniques chosen for it, and the students. */
 .admin-forms{margin:0 0 12px}
+.rotation-bar{display:grid;gap:8px;margin:0 0 14px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.rotation-bar.is-live{border-color:var(--accent);background:var(--accent-soft)}
+.rotation-bar.is-paused{border-style:dashed}
+.rotation-text{margin:0;font-size:14px;color:var(--ink)}
+.rotation-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .next-ready{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px;font-size:14px}
 .next-ready .confirm{margin-top:0}
 .diagrams-section{margin-top:28px}

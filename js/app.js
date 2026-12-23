@@ -1,4 +1,4 @@
-import { loadContent } from './content.js';
+import { content, loadContent } from './content.js';
 import { html } from './html.js';
 import { startFirebase, onAccountChange, isAdmin, loadWeek, lastSeen } from './firebase.js';
 import { loadMediaState } from './firebase-media.js';
@@ -53,9 +53,10 @@ async function accountChanged(user) {
   redrawPanel(null);
 }
 
-// site/week as stored: a prepared next week becomes this week on its start date, by this browser's own date.
+// site/week as stored: a prepared next week takes over on its start date, and an older manual class falls back
+// to the repeating weekly schedule (unless paused), by this browser's own date.
 function useWeek(stored) {
-  ({ week: state.week, previous: state.weekBefore } = weekOn(stored, localDate()));
+  ({ week: state.week, previous: state.weekBefore } = weekOn(stored, localDate(), content.schedule));
 }
 
 function useMedia(stored) {

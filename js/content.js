@@ -1,14 +1,15 @@
-// The curriculum: data/content.json (guard modules, drills, method) plus data/curriculum.json
-// (the other parts of the fight, their order, and the links between techniques).
-export const content = { modules: {}, order: [], drill: null, method: null };
+// The curriculum: data/content.json (guard modules, drills, method), data/curriculum.json
+// (the other parts of the fight, their order, and the links between techniques), and data/schedule.json
+// (the repeating weekly rotation used when no fresh manual class is set).
+export const content = { modules: {}, order: [], drill: null, method: null, schedule: null };
 
 // The groups "where to go" is subdivided into, in the order the panel shows them.
 export const whereGroups = ['trans', 'sub', 'pos', 'esc', 'def', 'train'];
 
 const places = new Map();
 
-// index.html preloads content.json and curriculum.json; this fetch takes that download over (matching its address
-// and mode) so each is fetched once, and revalidated with ETag instead of forcing a full download every visit.
+// index.html preloads content.json, curriculum.json and schedule.json; this fetch takes that download over
+// (matching its address and mode) so each is fetched once, and revalidated with ETag instead of forcing a full download every visit.
 async function loadJson(path) {
   const response = await fetch(path);
   if (!response.ok) throw new Error(`${path}: ${response.status}`);
@@ -16,12 +17,16 @@ async function loadJson(path) {
 }
 
 export async function loadContent() {
-  const [guard, curriculum] = await Promise.all([loadJson('data/content.json'), loadJson('data/curriculum.json')]);
+  const [guard, curriculum, schedule] = await Promise.all([
+    loadJson('data/content.json'),
+    loadJson('data/curriculum.json'),
+    loadJson('data/schedule.json'),
+  ]);
   const all = { ...guard.modules, ...curriculum.modules };
   const order = (curriculum.moduleOrder || []).filter((key) => all[key]);
   Object.keys(all).forEach((key) => { if (!order.includes(key)) order.push(key); });
 
-  Object.assign(content, { modules: all, order, drill: guard.drill, method: guard.method });
+  Object.assign(content, { modules: all, order, drill: guard.drill, method: guard.method, schedule });
 
   for (const key of order) {
     all[key].stages.forEach((stage, stageIndex) => stage.items.forEach((technique, index) => {
