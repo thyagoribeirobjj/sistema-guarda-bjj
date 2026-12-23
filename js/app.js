@@ -2,7 +2,7 @@ import { content, loadContent } from './content.js';
 import { html } from './html.js';
 import { startFirebase, onAccountChange, isAdmin, loadWeek, lastSeen } from './firebase.js';
 import { loadMediaState } from './firebase-media.js';
-import { applyTheme, settings, useAccount } from './settings.js';
+import { applyTheme, settings, useAccount, accessibilityProfile } from './settings.js';
 import { state, startTvMode, tvScreenAsked } from './state.js';
 import { t } from './strings.js';
 import { redrawPanel, panelOpen } from './panel.js';
@@ -10,7 +10,7 @@ import { stopDiagramPreview, closeDiagramZoom } from './diagram.js';
 import { awaitAccount } from './notes.js';
 import { weekOn, localDate } from './week.js';
 import { startAnalytics, onCookieChoiceChange, holdCountingFor, classKnown } from './analytics.js';
-import { features, loadCoachTools, loadKidsFeature } from './features.js';
+import { features, loadCoachTools, loadKidsFeature, loadAdaptiveFeature, loadStylesheet } from './features.js';
 import { $, isPage, firstPage, renderHeader, renderCookieBar, render, route } from './page.js';
 import './page-events.js';
 
@@ -68,12 +68,25 @@ async function start() {
   applyTheme();
   startTvMode();
   if (tvScreenAsked()) {
-    const { startTvScreen } = await import('./tv-screen.js');
+    const fonts = document.getElementById('fontsCss');
+    const waitFonts = fonts && !fonts.sheet
+      ? new Promise((done) => { fonts.addEventListener('load', done, { once: true }); fonts.addEventListener('error', done, { once: true }); })
+      : Promise.resolve();
+    if (fonts) fonts.media = 'all';
+    const [, { startTvScreen }] = await Promise.all([loadStylesheet('css/tv.css'), import('./tv-screen.js'), waitFonts]);
+    if (document.fonts?.load) {
+      await Promise.race([
+        Promise.all(['700 16px "Barlow Condensed"', '400 16px "Inter"', '600 16px "Inter"'].map((f) => document.fonts.load(f))).catch(() => {}),
+        new Promise((done) => setTimeout(done, 2000)),
+      ]);
+    }
     return startTvScreen();
   }
   try {
-    // The kids' challenges and code only for the kids class (or both): nothing more to load for an adult.
-    await Promise.all([loadContent(), syncKids()]);
+    // The kids' challenges and adaptive cues only when picked: nothing extra loaded on ordinary visits.
+    const load = [loadContent(), syncKids()];
+    if (accessibilityProfile()) load.push(loadAdaptiveFeature().catch(() => null));
+    await Promise.all(load);
   } catch (error) {
     $('main').innerHTML = html`<p class="intro" role="alert">${t('loadFailed')}</p>`;
     throw error;

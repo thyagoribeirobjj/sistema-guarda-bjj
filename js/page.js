@@ -6,7 +6,7 @@ import { t } from './strings.js';
 import { moduleView, curriculumView, weekView, treeView, methodView, searchView } from './views.js';
 import { accountButton, accountMenu } from './account.js';
 import { bottomBar, sidebar, partSwitcher, noteWeekSeen, coachPage } from './nav.js';
-import { openPanel, closePanel, panelOpen, sameControl } from './panel.js';
+import { openPanel, closePanel, panelOpen, reclaimPendingBack, sameControl } from './panel.js';
 import { cookieBar, countView } from './analytics.js';
 import { features, loadPrivacyFeature } from './features.js';
 import { deletionStoppedNote } from './delete-data.js';
@@ -91,6 +91,8 @@ function draw(element, markup) {
 
 export function renderHeader() {
   document.documentElement.lang = settings.language === 'pt' ? 'pt-BR' : 'en';
+  const skip = $('skipLink');
+  if (skip) skip.textContent = t('skipToContent');
   $('appTitle').textContent = t('title');
   document.querySelectorAll('[data-lang]').forEach((button) => button.setAttribute('aria-pressed', button.dataset.lang === settings.language));
   draw($('account'), accountButton());
@@ -103,14 +105,20 @@ export function renderHeader() {
 }
 
 export function renderNavigation() {
-  $('sidebar').setAttribute('aria-label', t('navigation'));
+  $('sidebar').setAttribute('aria-label', t('primaryNav'));
   draw($('sidebar'), sidebar());
-  $('bottomBar').setAttribute('aria-label', t('navigation'));
+  $('bottomBar').setAttribute('aria-label', t('bottomNav'));
   draw($('bottomBar'), bottomBar());
   $('switcher').setAttribute('aria-label', t('partsOfFight'));
   const switcher = String(partSwitcher());
   draw($('switcher'), switcher);
   $('switcher').hidden = !switcher;
+}
+
+export function updateDocumentTitle(heading = '') {
+  const site = `${t('title')} BJJ`;
+  const title = heading || (state.search ? `${t('searchShort')}: ${state.search}` : $('main').querySelector('h2')?.textContent?.trim() || '');
+  document.title = title ? `${title} · ${site}` : site;
 }
 
 // A coach's page opened before the admin answer arrived: nothing shows until it does, then the page or the first page.
@@ -155,6 +163,7 @@ export function render() {
   renderNavigation();
   draw($('main'), mainView());
   renderCookieBar();
+  if (!panelOpen()) updateDocumentTitle();
   if (!state.search && !waitingForAdmin()) countView(state.view, $('main').querySelector('h2')?.textContent || document.title);
   followLessonGames();
 }
@@ -172,6 +181,7 @@ export function route() {
     if (!tvScreenAsked()) location.reload();
     return;
   }
+  if (reclaimPendingBack()) return;
   const target = readHash();
   const place = target.technique && findTechnique(target.technique);
   if (place) {

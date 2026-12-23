@@ -1,17 +1,17 @@
 import { html } from './html.js';
 import { content, findTechnique, belts, whereGroups, groupOf } from './content.js';
-import { settings, isFavorite, progressOf } from './settings.js';
+import { settings, isFavorite, progressOf, accessibilityProfile } from './settings.js';
 import { state } from './state.js';
 import { t, text } from './strings.js';
 import { heart, techniqueChip, progressMarks, beltName, minBeltOf } from './views.js';
 import { noteOf, noteLength, readNotes, notesLoading, notesEpoch } from './notes.js';
 import { videoPreview } from './media.js';
 import { showDiagram, forgetDiagram as clearDiagram, diagramBlock, diagramShown, stopDiagramPreview } from './diagram.js';
+import { features } from './features.js';
 import { countTechnique } from './analytics.js';
 
 // The technique, big; below it, the branches to where you can go next.
 const panel = () => document.getElementById('panel');
-const scrim = () => document.getElementById('scrim');
 // "Where to go" is subdivided by what the next move does; one group is open at a time, as tabs.
 const groupMeta = {
   trans: { icon: '🔀', label: 'groupTrans', hint: 'groupTransHint' },
@@ -31,12 +31,12 @@ let boxFilled = { id: null, epoch: -1 };
 // Admins attach a YouTube link and a diagram to each move right here, from any device.
 function mediaControls(id, media) {
   const choices = belts.map((belt) => html`<option value="${belt}" ${media.minBelt === belt ? 'selected' : ''}>${beltName(belt)}</option>`);
-  return html`<section class="media-admin"><h5><label for="minBeltChoice">${t('admin')} · ${t('minBelt')}</label></h5>
+  return html`<section class="media-admin"><h3><label for="minBeltChoice">${t('admin')} · ${t('minBelt')}</label></h3>
     <div class="row"><select id="minBeltChoice" data-min-belt="${id}"><option value="">${t('noMinBelt')}</option>${choices}</select></div>
-    <h5>${t('admin')} · ${t('video')}</h5>
+    <h3><label for="videoLink">${t('admin')} · ${t('video')}</label></h3>
     <div class="row"><input type="url" id="videoLink" placeholder="${t('videoPlaceholder')}" value="${media.video ? `https://youtu.be/${media.video}` : ''}">
     <button type="button" class="chipbtn" data-save-video="${id}">${t('save')}</button>${media.video ? html`<button type="button" class="chipbtn" data-remove-video="${id}">${t('remove')}</button>` : ''}</div>
-    <h5>${t('admin')} · ${t('diagram')}</h5>
+    <h3>${t('admin')} · ${t('diagram')}</h3>
     <div class="row"><label class="chipbtn">${t(media.diagram ? 'replaceDiagram' : 'addDiagram')}<input type="file" accept="image/*" data-diagram-file="${id}" hidden></label>${
       media.diagram ? html`<button type="button" class="chipbtn" data-toggle-diagram="${id}" aria-pressed="${Boolean(media.diagramHidden)}">${t(media.diagramHidden ? 'showDiagram' : 'hideDiagram')}</button><button type="button" class="chipbtn" data-remove-diagram="${id}">${t('remove')}</button>` : ''}</div>
     <p class="status" id="mediaStatus" role="status" tabindex="-1"></p></section>`;
@@ -61,7 +61,7 @@ function stepButtons(id) {
 
 // Only for the student: coaches don't see notes.
 function notesBox(id) {
-  return html`<h5><label for="noteBox">${t('myNotes')}</label></h5>
+  return html`<h3><label for="noteBox">${t('myNotes')}</label></h3>
     <textarea class="notebox" id="noteBox" data-note="${id}" maxlength="${noteLength}" rows="3" ${notesLoading() ? html`readonly placeholder="${t('loading')}"` : html`placeholder="${t('notePlaceholder')}"`}></textarea>
     <p class="note-hint" id="noteStatus" role="status">${t(state.account ? 'notesPrivate' : 'notesOnDevice')}</p>`;
 }
@@ -77,7 +77,7 @@ function whereToGo(technique) {
   if (!groups.some(({ group }) => group === whereGroup)) whereGroup = groups[0].group;
   const current = groups.find(({ group }) => group === whereGroup);
   const tabs = groups.map(({ group, list }) => html`<button type="button" role="tab" class="gtab" data-where-group="${group}" aria-selected="${group === whereGroup}">${groupMeta[group].icon} ${t(groupMeta[group].label)} <span class="gn">${list.length}</span></button>`);
-  return html`<h5 class="grp">${t('whereTo')}</h5><div class="gpick" role="tablist" aria-label="${t('whereTo')}">${tabs}</div>
+  return html`<h3 class="grp">${t('whereTo')}</h3><div class="gpick" role="tablist" aria-label="${t('whereTo')}">${tabs}</div>
     <p class="note where-hint">${t(groupMeta[whereGroup].hint)}</p><div class="next" role="tabpanel">${current.list.map(([target, kind]) => techniqueChip(target, { tag: t(kind) }))}</div>`;
 }
 
@@ -92,7 +92,25 @@ function nextStageBlock(nextStage) {
   const groups = whereGroups
     .map((group) => ({ group, items: nextStage.items.filter((item) => groupOf(item.id) === group) }))
     .filter(({ items }) => items.length);
-  return html`<h5>${t('nextStage')} · ${text(nextStage.name)}</h5>${groups.map(({ group, items }) => html`<p class="subg">${groupMeta[group].icon} ${t(groupMeta[group].label)}</p><div class="next">${items.map((item) => techniqueChip(item.id))}</div>`)}`;
+  return html`<h3>${t('nextStage')} · ${text(nextStage.name)}</h3>${groups.map(({ group, items }) => html`<p class="subg">${groupMeta[group].icon} ${t(groupMeta[group].label)}</p><div class="next">${items.map((item) => techniqueChip(item.id))}</div>`)}`;
+}
+
+const accessibilityLabels = { ak: 'accAk', bk: 'accBk', ae: 'accAe', be: 'accBe' };
+
+// Shown only when the visitor picked an accessibility option in this browser: lets them switch a move between
+// Accessible (amputee diagram + adaptation note) and Standard view.
+function accessibilityToggle() {
+  const profile = accessibilityProfile();
+  if (!profile) return '';
+  return html`<div class="marks acc-toggle" role="group" aria-label="${t('viewMode')}"><button type="button" class="chipbtn" data-accessible-view="accessible" aria-pressed="${state.accessibleView}">${t('accessibleView')} · ${t(accessibilityLabels[profile])}</button><button type="button" class="chipbtn" data-accessible-view="standard" aria-pressed="${!state.accessibleView}">${t('standardView')}</button></div>`;
+}
+
+function adaptationBlock(id) {
+  const profile = accessibilityProfile();
+  if (!profile || !state.accessibleView) return '';
+  const note = features.adaptive?.adaptationNote(id, profile);
+  if (!note) return '';
+  return html`<div class="adapt-note" role="note"><h3>${t('adaptation')} · ${t(accessibilityLabels[profile])}</h3><p>${text(note)}</p></div>`;
 }
 
 function panelContent(id) {
@@ -107,18 +125,20 @@ function panelContent(id) {
   const kidsOnly = settings.audience === 'kids';
   return html`<div class="panel-top"><button type="button" class="pback" id="panelBack" ${state.panel.history.length ? '' : 'hidden'}>← ${t('back')}</button>${stepButtons(id)}<button type="button" class="close" id="panelClose" aria-label="${t('close')}">×</button></div>
     ${technique.mine ? html`<span class="mine">★ ${t('mine')}</span> ` : ''}${technique.g ? html`<span class="gtag">G</span>` : ''}
-    <h3 id="panelTitle">${text(technique.n)}</h3>
+    <h2 id="panelTitle">${text(technique.n)}</h2>
     <div class="from">${text(module.title)} · ${t('stage')} ${stageIndex + 1}: ${text(stage.name)}${minBeltOf(id) ? ` · ${t('minBelt')}: ${beltName(minBeltOf(id))}` : ''}</div>
     <div class="actions panel-actions"><button type="button" class="fav-btn" data-favorite="${id}" aria-pressed="${favorite}">${heart(favorite)}${t(favorite ? 'inTree' : 'addToTree')}</button>
     <button type="button" class="chipbtn" data-share="${id}">${t('share')}</button>
     ${kidsOnly || !state.admin ? '' : html`<button type="button" class="chipbtn" data-tv>📺 ${t('showOnTv')}</button>`}<span class="status" id="shareStatus" role="status"></span></div>
     ${kidsOnly ? '' : html`<div class="marks" role="group" aria-label="${t('myProgress')}">${['learning', 'done'].map((mark) => html`<button type="button" class="chipbtn" data-progress="${id}:${mark}" aria-pressed="${progressOf(id) === mark}">${progressMarks[mark]} ${t(mark)}</button>`)}</div>`}
+    ${accessibilityToggle()}
     ${videoPreview(media.video)}
     ${diagramBlock(id)}
-    <h5>${t('whatItIs')}</h5><p>${text(technique.d)}</p>
-    ${steps.length ? html`<h5>${t('steps')}</h5><ol class="steplist">${steps}</ol>` : ''}
-    ${technique.t ? html`<h5>${t('keyPoint')}</h5><p class="key-p">${text(technique.t)}</p>` : ''}
-    <h5>${t('drill')}</h5><p>${drill}</p>
+    ${adaptationBlock(id)}
+    <h3>${t('whatItIs')}</h3><p>${text(technique.d)}</p>
+    ${steps.length ? html`<h3>${t('steps')}</h3><ol class="steplist">${steps}</ol>` : ''}
+    ${technique.t ? html`<h3>${t('keyPoint')}</h3><p class="key-p">${text(technique.t)}</p>` : ''}
+    <h3>${t('drill')}</h3><p>${drill}</p>
     ${kidsOnly ? '' : notesBox(id)}
     ${technique.g || technique.bk ? html`<p class="note">${t('bookReference')}</p>` : ''}
     ${links}
@@ -138,7 +158,9 @@ export function openPanel(id, { remember = true, focus = '#panelClose', list } =
   state.panel.current = id;
   const notesRead = readNotes();
   const markup = String(panelContent(id));
-  if (!again) countTechnique(id, text(findTechnique(id).technique.n));
+  const title = text(findTechnique(id).technique.n);
+  if (!again) countTechnique(id, title);
+  document.title = `${title} · ${t('title')} BJJ`;
   // The technique already showing, drawn again (the site's data arriving late, say), is left alone when nothing changed.
   // Only the notes replaced (another tab typed one, say): only the note box is filled again, so a video playing or a
   // link half typed in the sheet stays.
@@ -195,17 +217,16 @@ function drawPanel(id, markup, again, focus) {
     typingNote.placeholder = box.placeholder;
     box.replaceWith(typingNote);
   } else if (box) fillNoteBox(box, id, typingNote || box);
-  panel().hidden = false;
-  scrim().hidden = false;
-  document.documentElement.classList.add('panel-open');
-  panel().scrollTop = again ? scrolled : 0;
+  const dialog = panel();
+  if (!dialog.open) dialog.showModal();
+  dialog.scrollTop = again ? scrolled : 0;
   if (diagramShown(id)) showDiagram(id);
   if (typingNote) (keepBox ? typingNote : box).focus({ preventScroll: true });
-  else if (focus !== null || !again) (panel().querySelector(focus || '#panelClose') || panel().querySelector('#panelClose')).focus();
+  else if (focus !== null || !again) (dialog.querySelector(focus || '#panelClose') || dialog.querySelector('#panelClose')).focus();
   else if (active) {
     same?.()?.focus({ preventScroll: true });
     // Nothing the same, or it can't take the focus now (the last technique's "next", say): the sheet keeps it.
-    if (!panel().contains(document.activeElement)) panel().focus({ preventScroll: true });
+    if (!dialog.contains(document.activeElement)) dialog.focus({ preventScroll: true });
   }
 }
 
@@ -241,25 +262,47 @@ export function panelBack() {
   if (state.panel.history.length) openPanel(state.panel.history.pop(), { remember: false });
 }
 
+let backing = false;
+
+// True when a rapid close -> reopen happened before closePanel()'s async history.back() settled.
+export function reclaimPendingBack() {
+  if (!backing) return false;
+  backing = false;
+  if (!panelOpen() || !state.panel.current) return false;
+  history.pushState({ panel: true }, '', `#t-${state.panel.current}`);
+  return true;
+}
+
 // fromHistory: the back button (or another link) already left the technique's step in the history.
 // The keyboard focus goes back to the technique on the page, where there is one.
 export function closePanel({ fromHistory = false } = {}) {
-  const chip = state.panel.current && document.querySelector(`main [data-technique="${CSS.escape(state.panel.current)}"]`);
-  panel().hidden = true;
-  scrim().hidden = true;
-  document.documentElement.classList.remove('panel-open');
-  stopDiagramPreview(state.panel.current);
+  const closedId = state.panel.current;
+  const chip = closedId && document.querySelector(`main [data-technique="${CSS.escape(closedId)}"]`);
+  stopDiagramPreview(closedId);
   state.panel = { current: null, history: [], list: [] };
+  if (panel().open) panel().close();
+  const viewHeading = document.getElementById('main')?.querySelector('h2')?.textContent?.trim() || '';
+  document.title = viewHeading ? `${viewHeading} · ${t('title')} BJJ` : `${t('title')} BJJ`;
   chip?.focus();
-  if (fromHistory) return;
+  if (fromHistory) { backing = false; return; }
   // A technique opened from a shared link has no step of ours to go back to: going back would leave the site.
-  if (history.state?.panel) history.back();
+  if (history.state?.panel) { backing = true; history.back(); }
   else history.replaceState(null, '', `#${state.view}`);
 }
 
 export function panelOpen() {
-  return !panel().hidden;
+  return Boolean(panel()?.open);
 }
+
+// Native Escape fires 'cancel' synchronously (closing cleanly before the next keypress); closedby="any" backdrop
+// dismiss fires 'close'. Both sync state, history and keyboard focus.
+panel()?.addEventListener('cancel', (event) => {
+  event.preventDefault();
+  if (state.panel.current) closePanel();
+});
+panel()?.addEventListener('close', () => {
+  if (state.panel.current) closePanel();
+});
 
 export const typing = (element) => element.matches?.('input, textarea, select, [contenteditable]');
 

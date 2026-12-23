@@ -6,7 +6,7 @@ html.tv-screen,html.tv-screen body{height:100%;overflow:hidden}
 html.tv-screen{scrollbar-gutter:auto}
 html.tv-screen body>:not(#tvScreen){display:none!important}
 html.tv-screen body::before{display:none}
-.tvscreen{position:fixed;inset:0;container-type:size;background:var(--bg);color:var(--ink)}
+.tvscreen{position:fixed;inset:0;container-type:size;background:var(--bg);color:var(--ink);font-size-adjust:none}
 .tvs{--u:min(1cqw,1.778cqh);--phase:var(--tv-ready);position:absolute;inset:0;display:grid;overflow:hidden}
 .tvs-game[data-kind="work"],.tvs-game[data-kind="block"]{--phase:var(--tv-work)}
 .tvs-game[data-kind="rest"]{--phase:var(--tv-rest)}

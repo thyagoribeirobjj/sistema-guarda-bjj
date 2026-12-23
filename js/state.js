@@ -19,6 +19,8 @@ export const state = {
   treeOrder: 'tree',
   confirmEmptyTree: false,
   beltFilter: '',
+  // When an accessibility profile is picked in this browser, moves open in Accessible view by default.
+  accessibleView: true,
   deleting: '', // "Delete my data" on the privacy page
   // The coaches' answers to the kids' challenges of the person signed in (js/kids.js): null until read.
   approvals: null,

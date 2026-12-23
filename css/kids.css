@@ -1,8 +1,5 @@
-/* The kids' class: "I train in" in the account menu, the kids' belts, the Kids page (worlds and challenges) and the
+/* The kids' class: the kids' belts, the Kids page (worlds and challenges) and the
    coach's answers in the admin page's Students list. Colors come from css/theme.css. */
-.menu-audience{border-bottom:0;margin-bottom:0}
-.audience-choices{display:flex;flex-wrap:wrap;gap:6px}
-.audience-choices .chipbtn[aria-checked="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
 .kids-belts .swatches{flex-wrap:wrap}
 
 /* a kids' belt with a stripe: the outer color, then white or black across the middle */
