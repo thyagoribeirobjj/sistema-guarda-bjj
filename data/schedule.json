@@ -1,0 +1,312 @@
+{
+  "version": 1,
+  "anchor": "2026-12-21",
+  "weeks": [
+    {
+      "title": {
+        "pt": "Fundamentos da guarda fechada",
+        "en": "Closed guard foundation"
+      },
+      "note": {
+        "pt": "Começamos pelos fundamentos: amortecer quedas, fugir o quadril, alinhar a mira e quebrar a postura antes de atacar.",
+        "en": "Starting from the ground up: breakfalls, hip escapes, keeping your sights aligned, and breaking posture before attacking."
+      },
+      "techniques": [
+        "fund-introduction-to-breakfalls-ukemi",
+        "bottom-hip-escape-shrimp",
+        "bottom-the-sights-concept",
+        "bottom-sleeve-grips",
+        "bottom-classic-position",
+        "bottom-break-posture",
+        "bottom-hip-angle"
+      ]
+    },
+    {
+      "title": {
+        "pt": "Raspagens clássicas da guarda fechada",
+        "en": "Classic sweeps from closed guard"
+      },
+      "note": {
+        "pt": "Quebre a postura, tire a base de apoio do parceiro e termine por cima mantendo o controle.",
+        "en": "Break posture, take away your partner's posting base, and finish cleanly on top."
+      },
+      "techniques": [
+        "fund-getting-up-in-base",
+        "bottom-scissor-sweep",
+        "bottom-sit-up-sweep",
+        "bottom-flower-sweep",
+        "bottom-hook-sweep",
+        "bottom-windmill-sweep",
+        "bottom-heel-trap-sweep"
+      ]
+    },
+    {
+      "title": {
+        "pt": "Finalizações da guarda fechada",
+        "en": "Closed guard submissions"
+      },
+      "note": {
+        "pt": "Conecte os ataques principais em cadeia: quando o parceiro defende uma finalização, a próxima se abre.",
+        "en": "Chain the core closed-guard attacks together: when your partner defends one submission, the next opens up."
+      },
+      "techniques": [
+        "bottom-high-guard",
+        "bottom-armbar-with-hip-pivot",
+        "bottom-triangle",
+        "bottom-omoplata",
+        "bottom-kimura-from-guard",
+        "bottom-cross-collar-choke-from-guard",
+        "bottom-guillotine-from-guard"
+      ]
+    },
+    {
+      "title": {
+        "pt": "Abertura e passagem da guarda fechada",
+        "en": "Opening and passing closed guard"
+      },
+      "note": {
+        "pt": "Postura firme primeiro: quebre as pegadas, abra os tornozelos com segurança e avance com as duas passagens clássicas.",
+        "en": "Strong posture first: break grips, open the ankles safely, and move into the two classic guard passes."
+      },
+      "techniques": [
+        "top-base",
+        "top-closed-guard-posture",
+        "top-biceps-grips",
+        "top-break-the-grip",
+        "top-how-to-open-the-closed-guard-from-the-knees",
+        "top-standing-pass",
+        "top-kneeling-pass"
+      ]
+    },
+    {
+      "title": {
+        "pt": "Defesa pessoal: distância, golpes e clinch",
+        "en": "Self-defense: distance, strikes and clinch"
+      },
+      "note": {
+        "pt": "Controle a distância, proteja a cabeça ao fechar o clinch e leve a luta ao chão com segurança.",
+        "en": "Manage distance, protect your head while closing into the clinch, and bring the fight safely to the mat."
+      },
+      "techniques": [
+        "pe-slap-defense",
+        "pe-wrist-grab-defenses",
+        "pe-against-a-punch-from-a-distance",
+        "pe-against-a-punch-with-a-clinch",
+        "pe-pummeling",
+        "queda-hip-throw",
+        "pe-punch-block-from-the-bottom-ground-self-defense"
+      ]
+    },
+    {
+      "title": {
+        "pt": "Guarda aberta e raspagens de distância",
+        "en": "Open guard and foot-on-hip sweeps"
+      },
+      "note": {
+        "pt": "Puxe a guarda com conexão imediata nos quadris e use os ganchos para desequilibrar antes de raspar.",
+        "en": "Pull guard with immediate connection on the hips and use active hooks to off-balance before sweeping."
+      },
+      "techniques": [
+        "queda-pulling-guard",
+        "bottom-feet-on-hips",
+        "bottom-butterfly",
+        "bottom-butterfly-sweep",
+        "bottom-tripod-sweep",
+        "bottom-double-ankle-sweep",
+        "bottom-overhead-sweep"
+      ]
+    },
+    {
+      "title": {
+        "pt": "Passagens de velocidade e ângulo",
+        "en": "Speed and angle guard passing"
+      },
+      "note": {
+        "pt": "Controle as pernas primeiro, corte o ângulo ao redor dos quadris e estabilize antes de acelerar o próximo passo.",
+        "en": "Control the legs first, cut the angle past the hips, and settle into control before rushing ahead."
+      },
+      "techniques": [
+        "top-toreando-bullfighter",
+        "top-knee-cut",
+        "top-leg-drag",
+        "top-x-pass",
+        "top-pass-pinning-the-legs-down",
+        "top-pass-pinning-the-legs-to-the-side"
+      ]
+    },
+    {
+      "title": {
+        "pt": "Passagens de pressão e meia-guarda por cima",
+        "en": "Pressure passing and half guard top"
+      },
+      "note": {
+        "pt": "Peso constante nos quadris, cabeça baixa e troca limpa da meia-guarda para o domínio lateral e ataques.",
+        "en": "Steady hip pressure, low head position, and clean transitions out of top half guard into pins and chokes."
+      },
+      "techniques": [
+        "queda-ouchi-gari",
+        "queda-arm-drag",
+        "top-double-under-pass",
+        "top-over-under",
+        "top-body-lock",
+        "top-half-guard-smash-pass",
+        "top-chokes-from-top-half-guard"
+      ]
+    },
+    {
+      "title": {
+        "pt": "Meia-guarda por baixo e ganchos abertos",
+        "en": "Half guard bottom and open hooks"
+      },
+      "note": {
+        "pt": "Nunca fique de costas chapadas: use o escudo de joelho, conquiste a esgrima e ataque os quadris por baixo.",
+        "en": "Stay off your flat back: frame with the knee shield, win the underhook, and attack the hips from underneath."
+      },
+      "techniques": [
+        "bottom-frame-and-recover-guard",
+        "bottom-knee-shield-half-guard",
+        "bottom-underhook-half-guard",
+        "bottom-deep-half-guard",
+        "bottom-old-school-sweep",
+        "bottom-x-guard-and-single-leg-x",
+        "bottom-x-guard-sweep"
+      ]
+    },
+    {
+      "title": {
+        "pt": "Controle lateral: imobilizações e saídas",
+        "en": "Side control pins and escapes"
+      },
+      "note": {
+        "pt": "Por cima, conecte as transições sem dar espaço; por baixo, construa armações antes de fugir o quadril.",
+        "en": "On top, chain your pins without giving up space; on bottom, build solid frames before escaping your hips."
+      },
+      "techniques": [
+        "top-yoko-shiho-gatame-side-four-quarter-hold",
+        "top-mune-gatame-chest-hold",
+        "top-head-and-arm-side-control",
+        "top-north-south",
+        "lateral-side-control-transitions-drill",
+        "bottom-elbow-escape-from-side-control",
+        "bottom-upa-from-side-control"
+      ]
+    },
+    {
+      "title": {
+        "pt": "Ataques do controle lateral e joelho na barriga",
+        "en": "Side control and knee on belly attacks"
+      },
+      "note": {
+        "pt": "Use o joelho na barriga para provocar reações do parceiro e aproveite o braço ou a gola expostos.",
+        "en": "Use knee on belly to force reactions from your partner and take the arm or collar they expose."
+      },
+      "techniques": [
+        "top-knee-on-belly",
+        "lateral-knee-on-belly-drills",
+        "top-kimura",
+        "top-americana",
+        "top-armbar-from-side-control-leg-over-the-head",
+        "top-armbar-from-knee-on-belly",
+        "top-bread-cutter-choke",
+        "top-side-control-collar-choke"
+      ]
+    },
+    {
+      "title": {
+        "pt": "Defesa pessoal: gravatas e agarramentos",
+        "en": "Self-defense: headlocks and bear hugs"
+      },
+      "note": {
+        "pt": "Proteja o pescoço primeiro, baixe a base para tirar a alavanca do agressor e reverta com controle.",
+        "en": "Protect your neck first, lower your base to take away leverage, and reverse into control."
+      },
+      "techniques": [
+        "pe-standing-guillotine-defense",
+        "pe-against-a-choke-against-the-wall",
+        "pe-against-a-headlock-from-behind",
+        "pe-defense-against-a-front-bear-hug-under-the-arms",
+        "pe-grabbed-from-behind-over-the-arms",
+        "pe-escaping-the-side-headlock-on-the-ground",
+        "bottom-side-headlock-arm-frame"
+      ]
+    },
+    {
+      "title": {
+        "pt": "Montada: controle e saídas",
+        "en": "Mount control and escapes"
+      },
+      "note": {
+        "pt": "Por cima, acompanhe o quadril e suba a montada quando o parceiro empurrar; por baixo, proteja os cotovelos e crie ângulo.",
+        "en": "On top, ride the hips and climb high when your partner pushes; on bottom, keep elbows tucked and create angles."
+      },
+      "techniques": [
+        "montada-mount-concepts",
+        "montada-from-side-control-to-mount",
+        "top-high-mount",
+        "top-vs-push-on-the-chest",
+        "top-vs-push-on-the-belly",
+        "bottom-upa-bridge-and-roll",
+        "bottom-elbow-escape"
+      ]
+    },
+    {
+      "title": {
+        "pt": "Finalizações da montada",
+        "en": "Mount submissions"
+      },
+      "note": {
+        "pt": "Ameace a gola para fazer as mãos subirem e aproveite a reação para isolar o braço ou fechar o triângulo de mão.",
+        "en": "Threaten the collar to bring the defensive hands up, then take the arm or arm triangle off that reaction."
+      },
+      "techniques": [
+        "top-cross-collar-choke-from-mount",
+        "montada-americana-from-mount",
+        "top-armbar-from-mount",
+        "montada-s-mount-double-attack",
+        "top-arm-triangle",
+        "montada-pressure-collar-choke-from-mount",
+        "top-thumb-in-choke"
+      ]
+    },
+    {
+      "title": {
+        "pt": "Quedas: entradas de wrestling e judô",
+        "en": "Takedowns: wrestling and judo entries"
+      },
+      "note": {
+        "pt": "Treine as quedas com controle de velocidade e amortecimento seguro: desequilíbrio primeiro, entrada limpa depois.",
+        "en": "Drill takedowns with controlled pace and safe breakfalls: off-balance first, clean entry second."
+      },
+      "techniques": [
+        "fund-breakfalls-and-the-takedowns-they-go-with",
+        "queda-osoto-gari",
+        "queda-ko-uchi-gari",
+        "queda-double-leg-drills",
+        "queda-double-leg",
+        "queda-single-leg",
+        "queda-ankle-pick",
+        "queda-sprawl-to-back-take"
+      ]
+    },
+    {
+      "title": {
+        "pt": "Costas, tartaruga e saídas",
+        "en": "Back control, turtle and escapes"
+      },
+      "note": {
+        "pt": "Domine o cinto de segurança antes de caçar finalizações nas costas; ao defender, proteja o pescoço e coloque os ombros no tatame.",
+        "en": "Control the seatbelt before hunting submissions from the back; on defense, protect your neck and put your shoulders to the mat."
+      },
+      "techniques": [
+        "top-take-the-back",
+        "top-inserting-the-hooks",
+        "top-rear-naked-choke",
+        "costas-bow-and-arrow-choke",
+        "costas-armbar-from-the-back",
+        "costas-turtle-to-back-take",
+        "bottom-chin-down",
+        "bottom-back-mount-escape"
+      ]
+    }
+  ]
+}

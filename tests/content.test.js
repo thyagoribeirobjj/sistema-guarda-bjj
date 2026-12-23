@@ -129,3 +129,27 @@ test('every game has the timing the TV clock runs: parts, rounds, rest, get read
     for (const part of item.parts) assert.ok(part.label.pt && part.label.en && part.say.pt && part.say.en, `${item.id}: a part in both languages`);
   }
 });
+
+// ---- the repeating weekly rotation (data/schedule.json) ----
+const schedule = read('schedule.json');
+const techniqueIds = new Set(techniques.map(({ item }) => item.id));
+
+test('schedule: anchor is a Monday and every week is bilingual with unique, valid techniques across the curriculum', () => {
+  assert.match(schedule.anchor || '', /^\d{4}-\d{2}-\d{2}$/);
+  const [year, month, day] = schedule.anchor.split('-').map(Number);
+  assert.equal(new Date(year, month - 1, day).getDay(), 1, 'anchor is a Monday');
+  assert.equal(schedule.weeks.length, 16);
+  const coveredModules = new Set();
+  const moduleById = new Map(techniques.map(({ key, item }) => [item.id, key]));
+  schedule.weeks.forEach((week, i) => {
+    assert.ok(bothLanguages(week.title), `week ${i + 1} title in both languages`);
+    assert.ok(bothLanguages(week.note), `week ${i + 1} note in both languages`);
+    assert.ok(Array.isArray(week.techniques) && week.techniques.length >= 4, `week ${i + 1} has techniques`);
+    assert.equal(new Set(week.techniques).size, week.techniques.length, `week ${i + 1} has no duplicate techniques`);
+    for (const id of week.techniques) {
+      assert.ok(techniqueIds.has(id), `week ${i + 1} points at missing technique ${id}`);
+      coveredModules.add(moduleById.get(id));
+    }
+  });
+  for (const [key] of modules) assert.ok(coveredModules.has(key), `schedule covers module ${key}`);
+});

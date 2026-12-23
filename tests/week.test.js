@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { localDate, nextMonday, classOf, weekOn, switchOver, worthArchiving, pastEntry, pastWeeksShown, dateProblem, firstStart } from '../js/week.js';
+import { localDate, mondayOf, nextMonday, classOf, isStale, scheduledWeek, weekOn, switchOver, worthArchiving, pastEntry, pastWeeksShown, dateProblem, firstStart } from '../js/week.js';
 
 const current = { weekOf: '2026-11-23', title: { pt: 'Passagem', en: 'Passing' }, note: { pt: '', en: '' }, techniques: ['top-base'], from: 'pt', handFixed: [], updatedBy: 'coach@example.com' };
 const next = { weekOf: '2026-11-30', title: { pt: 'Raspagem', en: 'Sweeps' }, note: { pt: 'Tragam água', en: 'Bring water' }, techniques: ['bottom-scissor'], from: 'pt', handFixed: [] };
@@ -101,4 +101,85 @@ test('two classes never share a date: next week starts after today and after thi
   assert.equal(dateProblem('week', '2026-11-30', { today }), '', 'no next week prepared');
   assert.equal(dateProblem('week', '', { today }), 'needWeekDate', 'this week needs a date');
   assert.equal(dateProblem('next', '', { today }), 'startAfterToday', 'next week needs a date');
+});
+
+const schedule = {
+  anchor: '2026-12-21',
+  weeks: [
+    { title: { pt: 'Semana 1', en: 'Week 1' }, note: { pt: 'Nota 1', en: 'Note 1' }, techniques: ['top-base'] },
+    { title: { pt: 'Semana 2', en: 'Week 2' }, note: { pt: 'Nota 2', en: 'Note 2' }, techniques: ['bottom-scissor-sweep'] },
+    { title: { pt: 'Semana 3', en: 'Week 3' }, note: { pt: 'Nota 3', en: 'Note 3' }, techniques: ['bottom-triangle'] },
+  ],
+};
+
+test('mondayOf finds the Monday of the Mon-Sun week, including across year boundaries', () => {
+  assert.equal(mondayOf('2026-12-21'), '2026-12-21'); // Monday
+  assert.equal(mondayOf('2026-12-23'), '2026-12-21'); // Wednesday
+  assert.equal(mondayOf('2026-12-27'), '2026-12-21'); // Sunday
+  assert.equal(mondayOf('2026-12-28'), '2026-12-28'); // next Monday
+  assert.equal(mondayOf('2027-01-01'), '2026-12-28'); // Friday in new year
+});
+
+test('isStale is true only once the saved class\'s Mon-Sun week has passed', () => {
+  assert.equal(isStale({ weekOf: '2026-12-23' }, '2026-12-21'), false);
+  assert.equal(isStale({ weekOf: '2026-12-23' }, '2026-12-27'), false, 'still fresh on Sunday');
+  assert.equal(isStale({ weekOf: '2026-12-23' }, '2026-12-28'), true, 'stale on the next Monday');
+  assert.equal(isStale({ weekOf: '2026-12-28' }, '2026-12-26'), false, 'dated ahead is fresh');
+  assert.equal(isStale({ weekOf: '' }, '2026-12-28'), false);
+});
+
+test('scheduledWeek rotates cleanly each Monday, wraps around, and survives DST changes', () => {
+  const first = scheduledWeek(schedule, '2026-12-23');
+  assert.equal(first.weekOf, '2026-12-21');
+  assert.equal(first.title.en, 'Week 1');
+  assert.equal(first.auto, true);
+  assert.equal(first.slot, 1);
+  assert.equal(first.total, 3);
+  assert.equal(scheduledWeek(schedule, '2026-12-27').slot, 1);
+  assert.equal(scheduledWeek(schedule, '2026-12-28').slot, 2);
+  assert.equal(scheduledWeek(schedule, '2027-01-04').slot, 3);
+  assert.equal(scheduledWeek(schedule, '2027-01-11').slot, 1, 'wraps back to week 1');
+  assert.equal(scheduledWeek(schedule, '2026-12-14').slot, 3, 'dates before anchor wrap cleanly');
+  // Across US spring-forward DST (2027-03-14): 12 weeks after 2026-12-21 is 2027-03-15 -> slot 1.
+  assert.equal(scheduledWeek(schedule, '2027-03-15').slot, 1);
+  assert.equal(scheduledWeek(null, '2026-12-23'), null);
+});
+
+test('weekOn prefers any fresh manual or prepared class, and falls back to the repeating schedule when stale', () => {
+  // Fresh manual class (saved Tuesday Dec 22) wins all week through Sunday Dec 27.
+  const manual = { ...current, weekOf: '2026-12-22' };
+  assert.equal(weekOn(manual, '2026-12-23', schedule).week.title.en, 'Passing');
+  assert.equal(weekOn(manual, '2026-12-27', schedule).week.title.en, 'Passing');
+  assert.equal(weekOn(manual, '2026-12-27', schedule).week.auto, undefined);
+
+  // On Monday Dec 28 with no new save, auto-rotation takes over and places the stale manual class in previous.
+  const rotated = weekOn(manual, '2026-12-28', schedule);
+  assert.equal(rotated.week.auto, true);
+  assert.equal(rotated.week.weekOf, '2026-12-28');
+  assert.equal(rotated.week.title.en, 'Week 2');
+  assert.equal(rotated.previous.weekOf, '2026-12-22');
+  assert.equal(rotated.previous.title.en, 'Passing');
+
+  // A prepared next week wins on its own week, then auto-rotation resumes the following Monday.
+  const withNext = { ...manual, next: { ...next, weekOf: '2026-12-28' } };
+  const onNext = weekOn(withNext, '2026-12-30', schedule);
+  assert.equal(onNext.week.title.en, 'Sweeps');
+  assert.equal(onNext.week.auto, undefined);
+  assert.equal(onNext.previous.title.en, 'Passing');
+  const afterNext = weekOn(withNext, '2027-01-04', schedule);
+  assert.equal(afterNext.week.auto, true);
+  assert.equal(afterNext.week.title.en, 'Week 3');
+  assert.equal(afterNext.previous.title.en, 'Sweeps');
+
+  // Paused auto-rotation keeps the stale manual class up, and switchOver preserves the pause flag.
+  const paused = weekOn({ ...manual, autoRotate: false }, '2026-12-28', schedule);
+  assert.equal(paused.week.title.en, 'Passing');
+  assert.equal(paused.week.auto, undefined);
+  assert.equal(paused.previous, null);
+  assert.equal(switchOver({ ...withNext, autoRotate: false }, '2026-12-28').week.autoRotate, false);
+
+  // Empty database stays empty unless autoRotate is explicitly true.
+  assert.deepEqual(weekOn(null, '2026-12-28', schedule), { week: null, previous: null });
+  assert.deepEqual(weekOn({}, '2026-12-28', schedule), { week: null, previous: null });
+  assert.equal(weekOn({ autoRotate: true }, '2026-12-28', schedule).week.title.en, 'Week 2');
 });

@@ -10,7 +10,7 @@ import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
-import { localDate, nextMonday } from '../js/week.js';
+import { localDate, mondayOf, nextMonday, scheduledWeek } from '../js/week.js';
 import { tvSteps } from './signed-in-tv.mjs';
 import { coachSteps } from './signed-in-coach.mjs';
 import { routeAnalytics, hits } from './analytics-fake.mjs';
@@ -209,7 +209,10 @@ async function tryInPage(page, call, ...values) {
 }
 
 const today = localDate();
+const currentMonday = mondayOf(today);
 const startsOn = nextMonday(today);
+const schedule = JSON.parse(await readFile(new URL('../data/schedule.json', import.meta.url), 'utf8'));
+const autoSlot = scheduledWeek(schedule, today);
 const first = 'top-biceps-grips';
 const second = 'top-break-the-grip';
 const fromOtherDevice = 'top-base';
@@ -582,6 +585,41 @@ await step('a coach sees the Admin link once signed in', async () => {
   await coach.keyboard.press('Escape');
 });
 
+await step('a stale saved week auto-rotates for students, and the coach can pause, resume or load it', async () => {
+  await coach.open('', '#semana');
+  await coach.locator('main .week-title', { hasText: autoSlot.title.en }).waitFor();
+  await coach.locator('[data-past-weeks]').click();
+  await coach.locator('.past-weeks .week-title').first().waitFor();
+  assert.equal((await coach.locator('.past-weeks .week-title').first().textContent()).trim(), oldWeek.title.en, 'the stale manual week sits at the top of Past weeks');
+
+  await coach.open('admin.html');
+  await coach.locator('.rotation-bar.is-live').waitFor();
+  assert.match(await coach.locator('.rotation-text').innerText(), new RegExp(`week ${autoSlot.slot} of ${autoSlot.total}`));
+
+  // Pause auto-rotation: site/week stores autoRotate: false and the stale manual week stays on the site.
+  await coach.locator('[data-toggle-rotation="off"]').click();
+  await coach.locator('#status', { hasText: 'Auto-rotation paused' }).waitFor();
+  await coach.locator('.rotation-bar.is-paused').waitFor();
+  assert.equal((await stored('site/week')).autoRotate, false);
+  await coach.open('', '#semana');
+  await coach.locator('main .week-title', { hasText: oldWeek.title.en }).waitFor();
+
+  // Turn auto-rotation back on and load this week's rotation into the form.
+  await coach.open('admin.html');
+  await coach.locator('[data-toggle-rotation="on"]').click();
+  await coach.locator('#status', { hasText: 'Auto-rotation turned on' }).waitFor();
+  await coach.locator('.rotation-bar.is-live').waitFor();
+  assert.equal((await stored('site/week')).autoRotate, undefined);
+  await coach.locator('[data-load-rotation]').click();
+  await coach.locator('#status', { hasText: 'repeating schedule' }).waitFor();
+  assert.equal(await coach.locator('#weekOf').inputValue(), currentMonday);
+  assert.equal(await coach.locator('#title').inputValue(), autoSlot.title.pt);
+  assert.deepEqual(
+    await coach.locator('#picks input:checked').evaluateAll((boxes) => boxes.map((box) => box.value).sort()),
+    [...autoSlot.techniques].sort(),
+  );
+});
+
 await step('the coach saves this week in one language; it is translated and the last week is filed', async () => {
   await coach.open('admin.html');
   await coach.locator('#weekForm').waitFor();
@@ -593,6 +631,8 @@ await step('the coach saves this week in one language; it is translated and the 
   await coach.locator(`#picks input[value="${first}"]`).check();
   await coach.locator('#weekForm [type="submit"]').click();
   await coach.locator('#status', { hasText: 'Saved' }).waitFor();
+  assert.equal(await coach.locator('.rotation-bar.is-live').count(), 0, 'the coach\'s saved class overrides auto-rotation');
+  assert.match(await coach.locator('.rotation-text').innerText(), /Auto-rotation is on/);
   const week = await stored('site/week');
   assert.equal(week.weekOf, today);
   assert.deepEqual(week.title, { pt: 'Passagem com pegadas', en: 'EN: Passagem com pegadas' });

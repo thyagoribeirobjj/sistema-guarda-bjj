@@ -72,3 +72,18 @@ export function nextWeekStatus(showingNext, prepared, confirmingCancel) {
     : html`<button type="button" class="chipbtn" data-cancel-next="ask">${t('cancelNext')}</button>`;
   return html`<p class="sect-sub">${t('nextWeekLead')}</p><div class="next-ready"><span>${t('nextReady')} <b>${dayName(prepared.weekOf)}</b>.</span> ${cancel}</div>`;
 }
+
+// Auto-rotation bar: tells the coach when the repeating schedule is live or paused, with one-click load or pause/resume.
+export function rotationStatus({ live, autoRotate, scheduled, showingNext }) {
+  if (!scheduled) return '';
+  const loadLabel = t(showingNext ? 'loadNextRotation' : 'loadRotation');
+  if (!autoRotate) {
+    return html`<div class="rotation-bar is-paused"><p class="rotation-text">${t('rotationPaused')}</p>
+      <div class="rotation-actions"><button type="button" class="chipbtn" data-load-rotation>${loadLabel}</button><button type="button" class="chipbtn" data-toggle-rotation="on">${t('resumeRotation')}</button></div></div>`;
+  }
+  const message = live?.auto
+    ? t('rotationLive').replace('{slot}', live.slot).replace('{total}', live.total).replace('{title}', text(live.title))
+    : t('rotationReady');
+  return html`<div class="rotation-bar${live?.auto ? ' is-live' : ''}"><p class="rotation-text">${message}</p>
+    <div class="rotation-actions"><button type="button" class="chipbtn" data-load-rotation>${loadLabel}</button><button type="button" class="chipbtn" data-toggle-rotation="off">${t('pauseRotation')}</button></div></div>`;
+}
